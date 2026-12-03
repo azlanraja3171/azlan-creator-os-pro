@@ -1,8 +1,8 @@
 {
   "name": "zentra-studio",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
-  "description": "Zentra Studio \u2014 Pro-Grade Watermark-Free Cross-Platform Creator Studio (Android APK, Windows PC, Web) with Multi-Clip Video & Photo Editor, Real Chroma Key, Bilingual English + Urdu Nastaliq Toolkit, Unified RTMP & Interactive Live Desk, Consent-First Hub & Real-Time Auto-Updates.",
+  "description": "Zentra Studio v6.0.0 \u2014 Flagship Creator Studio with Pinned Monitor Workspace, Multi-Track Video/Photo Editor, Real Chroma Key, Bilingual English + Urdu Nastaliq Overlays, Unified Live Desk, In-App Consent & Portal Sheet, and Clean Settings.",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {

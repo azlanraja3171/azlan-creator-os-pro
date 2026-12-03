@@ -727,7 +727,7 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
       {musicUrl && <audio ref={musicAudioRef} src={musicUrl} loop className="hidden" />}
       {voUrl && <audio ref={voAudioRef} src={voUrl} className="hidden" />}
 
-      <div className="rounded-2xl border border-line bg-card p-3 sm:p-4 space-y-3">
+      <div className="sticky top-12 z-20 rounded-2xl border border-line bg-card/95 backdrop-blur-xl p-3 sm:p-4 space-y-2.5 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap gap-1">
             {ASPECTS.map(a => (
@@ -741,7 +741,7 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
           </div>
         </div>
 
-        <div className="relative mx-auto flex items-center justify-center bg-black rounded-2xl overflow-hidden border border-slate-800 max-h-[430px]" style={{ aspectRatio: `${aspect.w}/${aspect.h}` }}>
+        <div className="relative mx-auto flex items-center justify-center bg-black rounded-2xl overflow-hidden border border-slate-800 max-h-[260px] sm:max-h-[380px]" style={{ aspectRatio: `${aspect.w}/${aspect.h}` }}>
           <canvas ref={canvasRef} className="w-full h-full object-contain" />
           {!clips.length && (
             <label className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center cursor-pointer bg-slate-950/75 hover:bg-slate-900/70 transition">

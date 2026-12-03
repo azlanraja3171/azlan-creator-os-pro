@@ -48,6 +48,7 @@ export default function HubConnectors({ initialSub, appName, onRefreshAIStatus, 
   const [clientIds, setClientIds] = useState({});
   const [testResult, setTestResult] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [activePortalModal, setActivePortalModal] = useState(null);
 
   const [consentGiven, setConsentGiven] = useState(false);
   const [portals, setPortals] = useState(DEFAULT_PORTALS);
@@ -110,15 +111,14 @@ export default function HubConnectors({ initialSub, appName, onRefreshAIStatus, 
 
   async function openAndConnectPortal(id) {
     if (!consentGiven) {
-      toast('Tick the green Consent box at the top first');
+      toast('Tick the Consent box first so your permission is saved');
       return;
     }
     const target = portals.find((p) => p.id === id);
     if (!target) return;
-    window.open(target.url, '_blank', 'noopener');
     const next = portals.map((p) => (p.id === id ? { ...p, connected: true } : p));
     await savePortals(next);
-    toast(`Opened ${target.name} — sign in safely on their official site`);
+    setActivePortalModal(target);
   }
 
   async function addCustomPortal() {
@@ -677,6 +677,45 @@ export default function HubConnectors({ initialSub, appName, onRefreshAIStatus, 
           </div>
         </div>
       )}
+    
+      {activePortalModal && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/95 backdrop-blur-xl">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900">
+            <div className="min-w-0">
+              <div className="text-sm font-extrabold text-white truncate">{activePortalModal.name} — In-App Session</div>
+              <div className="text-[11px] text-emerald-400">Consent recorded · Sign in on the official page, then tap Back to Zentra</div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={activePortalModal.url}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-extrabold text-slate-950"
+              >
+                Full Browser
+              </a>
+              <button
+                onClick={() => { setActivePortalModal(null); toast(`Returned to Zentra Studio from ${activePortalModal.name}`); }}
+                className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950"
+              >
+                Done &amp; Return
+              </button>
+            </div>
+          </div>
+          <div className="flex-1 relative bg-white">
+            <iframe
+              src={activePortalModal.url}
+              title={activePortalModal.name}
+              className="w-full h-full border-0"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            />
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 rounded-xl bg-slate-900/90 border border-slate-700 p-2.5 text-[11px] text-slate-300 text-center">
+              If a platform blocks inside-frame login (X-Frame-Options), tap <strong>Full Browser</strong> above and then <strong>Done &amp; Return</strong> to come straight back to Zentra Studio.
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

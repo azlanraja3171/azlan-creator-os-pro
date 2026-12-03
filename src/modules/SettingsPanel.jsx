@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import {
   Settings, Zap, Type, Sun, Moon, Smartphone, Monitor, Tablet,
-  Lock, Download, Upload, Trash2, BookOpen, ExternalLink, CheckCircle2
+  Lock, Download, Upload, Trash2, BookOpen, RefreshCw, ShieldCheck, Sliders
 } from 'lucide-react';
 import { kvSet, hashPIN, exportFullBackup, importFullBackup, wipeAllLocalData } from '../store/db';
 
 const REPO_URL = ['https:/', 'github.com', 'azlanraja3171', 'azlan-creator-os-pro'].join('/');
-const APK_URL = `${REPO_URL}/releases/download/v5.0.0/Zentra-Studio-v5.0.0-Android.apk`;
-const EXE_URL = `${REPO_URL}/releases/download/v5.0.0/Zentra.Studio.5.0.0.exe`;
 const RELEASES_URL = `${REPO_URL}/releases/latest`;
 
 export default function SettingsPanel({
@@ -20,15 +18,12 @@ export default function SettingsPanel({
 }) {
   const [nameInput, setNameInput] = useState(appName);
   const [pinInput, setPinInput] = useState('');
+  const [defaultAspect, setDefaultAspect] = useState(() => localStorage.getItem('zentra_def_aspect') || '9:16');
+  const [defaultQuality, setDefaultQuality] = useState(() => localStorage.getItem('zentra_def_quality') || '720p');
+  const [autoSafeZone, setAutoSafeZone] = useState(() => localStorage.getItem('zentra_def_safezone') !== 'off');
 
   async function saveUiPref(patch) {
-    const next = {
-      simpleMode,
-      darkMode,
-      textScale,
-      deviceProfile,
-      ...patch
-    };
+    const next = { simpleMode, darkMode, textScale, deviceProfile, ...patch };
     await kvSet('ui_prefs', next);
   }
 
@@ -37,28 +32,267 @@ export default function SettingsPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold text-ink flex items-center gap-2">
-            <Settings className="h-5 w-5 text-indigo-500" /> Settings &amp; Direct Downloads
+            <Settings className="h-5 w-5 text-sky-400" /> Studio Settings
           </h1>
-          <p className="text-xs text-muted">Everything in plain English — change text size, Simple/Pro mode, security, or download the app.</p>
+          <p className="text-xs text-muted">Configure display, editor defaults, privacy lock, backup, and app updates.</p>
         </div>
         <button
           onClick={onOpenGuide}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-extrabold text-slate-950"
         >
-          <BookOpen className="h-4 w-4" /> Open Picture Guide
+          <BookOpen className="h-4 w-4" /> Picture Guide
         </button>
       </div>
 
-      {/* Direct Download & Install Tab */}
-      <div className="rounded-2xl border border-indigo-500/40 bg-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* 1. Studio Name, Mode, Theme & Text Size */}
+      <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-4">
+        <div className="font-bold text-sm text-ink">Display, Mode &amp; Accessibility</div>
+
+        <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <h2 className="font-bold text-ink text-sm">Auto-Updates &amp; Direct Installers</h2>
-            <p className="text-xs text-muted">One-tap installers for Android phones (Samsung S26 Ultra) and Windows PC.</p>
+            <label className="block text-xs font-bold text-muted mb-1">Studio Name</label>
+            <div className="flex gap-2">
+              <input
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                className="flex-1 rounded-xl border border-line bg-inset px-3 py-2 text-sm text-ink"
+              />
+              <button
+                onClick={async () => {
+                  const clean = nameInput.trim() || 'Zentra Studio';
+                  setAppName(clean);
+                  await kvSet('app_name', clean);
+                  toast(`Saved name: ${clean}`);
+                }}
+                className="rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-extrabold text-slate-950"
+              >
+                Save
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+
+          <div>
+            <label className="block text-xs font-bold text-muted mb-1">Studio Experience</label>
+            <div className="flex gap-2">
+              <button
+                onClick={async () => { setSimpleMode(true); await saveUiPref({ simpleMode: true }); toast('Simple Mode active'); }}
+                className={`flex-1 py-2 rounded-xl text-xs font-extrabold border ${simpleMode ? 'bg-emerald-500 text-slate-950 border-emerald-500' : 'bg-elevated text-ink border-line'}`}
+              >
+                <Zap className="h-3.5 w-3.5 inline mr-1" /> Simple
+              </button>
+              <button
+                onClick={async () => { setSimpleMode(false); await saveUiPref({ simpleMode: false }); toast('Full Pro Mode active'); }}
+                className={`flex-1 py-2 rounded-xl text-xs font-extrabold border ${!simpleMode ? 'bg-violet-500 text-white border-violet-500' : 'bg-elevated text-ink border-line'}`}
+              >
+                Pro Studio
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3 text-xs">
+          <div className="space-y-1.5">
+            <div className="font-bold text-muted">Theme</div>
+            <div className="flex gap-2">
+              <button
+                onClick={async () => { setDarkMode(true); await saveUiPref({ darkMode: true }); }}
+                className={`flex-1 py-2 rounded-xl font-bold border flex items-center justify-center gap-1 ${darkMode ? 'bg-sky-500 text-slate-950 border-sky-500' : 'bg-elevated text-ink border-line'}`}
+              >
+                <Moon className="h-3.5 w-3.5" /> Dark
+              </button>
+              <button
+                onClick={async () => { setDarkMode(false); await saveUiPref({ darkMode: false }); }}
+                className={`flex-1 py-2 rounded-xl font-bold border flex items-center justify-center gap-1 ${!darkMode ? 'bg-sky-500 text-slate-950 border-sky-500' : 'bg-elevated text-ink border-line'}`}
+              >
+                <Sun className="h-3.5 w-3.5" /> Light
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="font-bold text-muted flex items-center gap-1"><Type className="h-3.5 w-3.5" /> Text Size</div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[['normal', 'Normal'], ['large', 'Large'], ['xl', 'XL']].map(([id, lbl]) => (
+                <button
+                  key={id}
+                  onClick={async () => { setTextScale(id); await saveUiPref({ textScale: id }); toast(`Text size: ${lbl}`); }}
+                  className={`py-2 rounded-xl font-bold border ${textScale === id ? 'bg-sky-500 text-slate-950 border-sky-500' : 'bg-elevated text-ink border-line'}`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="font-bold text-muted">Screen Layout</div>
+            <div className="grid grid-cols-4 gap-1">
+              {[
+                ['auto', 'Auto', Zap],
+                ['mobile', 'Phone', Smartphone],
+                ['tablet', 'Pad', Tablet],
+                ['desktop', 'PC', Monitor]
+              ].map(([id, lbl, Icon]) => (
+                <button
+                  key={id}
+                  onClick={async () => { setDeviceProfile(id); await saveUiPref({ deviceProfile: id }); }}
+                  className={`py-2 rounded-xl font-bold border flex flex-col items-center gap-0.5 ${deviceProfile === id ? 'bg-sky-500 text-slate-950 border-sky-500' : 'bg-elevated text-ink border-line'}`}
+                  title={id === 'auto' ? `Auto (${resolvedDeviceProfile})` : lbl}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="text-[10px]">{lbl}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Editing & Export Defaults */}
+      <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 text-xs">
+        <div className="font-bold text-sm text-ink flex items-center gap-2">
+          <Sliders className="h-4 w-4 text-violet-400" /> Editing &amp; Export Defaults
+        </div>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <div>
+            <label className="block font-bold text-muted mb-1">Default Canvas Ratio</label>
+            <select
+              value={defaultAspect}
+              onChange={(e) => { setDefaultAspect(e.target.value); localStorage.setItem('zentra_def_aspect', e.target.value); toast('Saved default ratio'); }}
+              className="w-full rounded-xl border border-line bg-inset px-3 py-2 text-ink"
+            >
+              <option value="9:16">9:16 TikTok / Reels / Shorts</option>
+              <option value="16:9">16:9 YouTube Landscape</option>
+              <option value="1:1">1:1 Square</option>
+              <option value="4:5">4:5 Portrait</option>
+            </select>
+          </div>
+          <div>
+            <label className="block font-bold text-muted mb-1">Default Video Render</label>
+            <select
+              value={defaultQuality}
+              onChange={(e) => { setDefaultQuality(e.target.value); localStorage.setItem('zentra_def_quality', e.target.value); toast('Saved default quality'); }}
+              className="w-full rounded-xl border border-line bg-inset px-3 py-2 text-ink"
+            >
+              <option value="720p">720p Fast (Best on Phone)</option>
+              <option value="1080p">1080p Full HD</option>
+            </select>
+          </div>
+          <div>
+            <label className="block font-bold text-muted mb-1">9:16 Safe-Zone Guide</label>
+            <button
+              onClick={() => { const next = !autoSafeZone; setAutoSafeZone(next); localStorage.setItem('zentra_def_safezone', next ? 'on' : 'off'); }}
+              className={`w-full py-2 rounded-xl font-extrabold border ${autoSafeZone ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-elevated text-muted border-line'}`}
+            >
+              {autoSafeZone ? 'Safe-Zone Guide: ON' : 'Safe-Zone Guide: OFF'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Privacy Lock, Backup & Data Vault */}
+      <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-3 text-xs">
+        <div className="font-bold text-sm text-ink flex items-center gap-2">
+          <Lock className="h-4 w-4 text-amber-400" /> Privacy Lock, Backup &amp; Local Data
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="password"
+            maxLength={8}
+            value={pinInput}
+            onChange={(e) => setPinInput(e.target.value)}
+            placeholder="4–8 digit PIN"
+            className="w-36 rounded-xl border border-line bg-inset px-3 py-2 text-ink"
+          />
+          <button
+            onClick={async () => {
+              if (pinInput.trim().length < 4) { toast('Enter at least 4 digits'); return; }
+              const h = await hashPIN(pinInput.trim());
+              await kvSet('pin_hash', h);
+              setPinInput('');
+              toast('App PIN lock enabled');
+            }}
+            className="rounded-xl bg-sky-500 px-3.5 py-2 font-extrabold text-slate-950"
+          >
+            Set PIN
+          </button>
+          <button
+            onClick={async () => {
+              await kvSet('pin_hash', '');
+              toast('App PIN lock removed');
+            }}
+            className="rounded-xl border border-line bg-elevated px-3.5 py-2 font-bold text-muted"
+          >
+            Clear PIN
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-line">
+          <button
+            onClick={async () => {
+              const dump = await exportFullBackup();
+              const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `zentra-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 2500);
+              toast('Backup JSON exported');
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 font-extrabold text-slate-950"
+          >
+            <Download className="h-3.5 w-3.5" /> Export Backup
+          </button>
+
+          <label className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-elevated px-3.5 py-2 font-bold text-ink cursor-pointer">
+            <Upload className="h-3.5 w-3.5" /> Restore Backup
+            <input
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = async (ev) => {
+                  try {
+                    await importFullBackup(JSON.parse(ev.target.result));
+                    toast('Backup restored — reloading');
+                    setTimeout(() => location.reload(), 800);
+                  } catch {
+                    toast('Invalid backup file');
+                  }
+                };
+                r.readAsText(f);
+              }}
+            />
+          </label>
+
+          <button
+            onClick={async () => {
+              if (window.confirm('Erase ALL saved local data, notes, and settings on this device?')) {
+                await wipeAllLocalData();
+                toast('Local data erased');
+                setTimeout(() => location.reload(), 800);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2 font-bold text-rose-400"
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Reset Local Data
+          </button>
+        </div>
+      </div>
+
+      {/* 4. About & Auto-Updates */}
+      <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-bold text-sm text-ink">
+            <ShieldCheck className="h-4 w-4 text-emerald-400" /> About &amp; Auto-Updates
+          </div>
+          <div className="flex items-center gap-2">
             <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-500">
-              {updateStatus === 'available' ? `New ${updateInfo?.tag} Ready` : updateStatus === 'offline' ? 'Offline' : 'v5.0.0 Installed'}
+              {updateStatus === 'available' ? `Update ${updateInfo?.tag} Ready` : updateStatus === 'offline' ? 'Offline' : 'Up to Date'}
             </span>
             {onCheckUpdates && (
               <button
@@ -71,290 +305,19 @@ export default function SettingsPanel({
             )}
           </div>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <p className="text-muted">
+          Zentra Studio checks automatically for new releases when online{lastChecked ? ` · Last checked: ${lastChecked}` : ''}.
+        </p>
+        {updateStatus === 'available' && updateInfo?.releaseUrl && (
           <a
-            href={updateInfo?.apkUrl || APK_URL}
+            href={updateInfo.releaseUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-col justify-between rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 hover:bg-emerald-500/15 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-slate-950"
           >
-            <div>
-              <div className="flex items-center gap-2 font-bold text-sm text-ink">
-                <Smartphone className="h-4 w-4 text-emerald-500" /> Android Phone (.APK)
-              </div>
-              <p className="text-xs text-muted mt-1">Tap to download, open the file, allow install if asked, and tap Install.</p>
-            </div>
-            <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-emerald-500">
-              Download Android APK <ExternalLink className="h-3.5 w-3.5" />
-            </div>
+            <RefreshCw className="h-3.5 w-3.5" /> Open Release {updateInfo.tag} to Install Update
           </a>
-
-          <a
-            href={updateInfo?.exeUrl || EXE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="flex flex-col justify-between rounded-2xl border border-indigo-500/40 bg-indigo-500/10 p-4 hover:bg-indigo-500/15 transition"
-          >
-            <div>
-              <div className="flex items-center gap-2 font-bold text-sm text-ink">
-                <Monitor className="h-4 w-4 text-indigo-500" /> Windows PC (.EXE)
-              </div>
-              <p className="text-xs text-muted mt-1">Portable Windows app — double-click to run with zero setup.</p>
-            </div>
-            <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-indigo-500">
-              Download Windows EXE <ExternalLink className="h-3.5 w-3.5" />
-            </div>
-          </a>
-
-          <a
-            href={RELEASES_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="flex flex-col justify-between rounded-2xl border border-line bg-elevated p-4 hover:border-indigo-500/50 transition"
-          >
-            <div>
-              <div className="flex items-center gap-2 font-bold text-sm text-ink">
-                <Download className="h-4 w-4 text-muted" /> All Releases Page
-              </div>
-              <p className="text-xs text-muted mt-1">Backup link to see every release file and update note.</p>
-            </div>
-            <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-ink">
-              Open Releases Tab <ExternalLink className="h-3.5 w-3.5" />
-            </div>
-          </a>
-        </div>
-      </div>
-
-      {/* Simplicity, Text Size & Theme */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-line bg-card p-5 space-y-4">
-          <h2 className="font-bold text-ink text-sm flex items-center gap-2">
-            <Zap className="h-4 w-4 text-emerald-500" /> Easy Screen &amp; Text Size
-          </h2>
-
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-elevated p-3.5">
-            <div>
-              <div className="text-xs font-bold text-ink">Simple Mode (Recommended)</div>
-              <div className="text-[11px] text-muted">Hides clutter and technical boxes so only easy tools show.</div>
-            </div>
-            <button
-              onClick={() => {
-                const next = !simpleMode;
-                setSimpleMode(next);
-                saveUiPref({ simpleMode: next });
-                toast(next ? 'Simple Mode turned ON' : 'Full Pro Mode turned ON');
-              }}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
-                simpleMode ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-600 text-white'
-              }`}
-            >
-              {simpleMode ? 'Simple ON' : 'Pro ON'}
-            </button>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-xs font-bold text-muted flex items-center gap-1.5">
-              <Type className="h-3.5 w-3.5" /> Text Size
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: 'normal', label: 'Normal' },
-                { id: 'large', label: 'Large' },
-                { id: 'xl', label: 'Extra Large' }
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => {
-                    setTextScale(t.id);
-                    saveUiPref({ textScale: t.id });
-                    toast(`Text size set to ${t.label}`);
-                  }}
-                  className={`rounded-xl py-2.5 text-xs font-bold border transition ${
-                    textScale === t.id
-                      ? 'bg-indigo-600 text-white border-indigo-600'
-                      : 'bg-elevated border-line text-ink hover:border-indigo-500/50'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-elevated p-3.5">
-            <div>
-              <div className="text-xs font-bold text-ink">Screen Colour Theme</div>
-              <div className="text-[11px] text-muted">Switch between Dark Mode and bright Light Mode.</div>
-            </div>
-            <button
-              onClick={() => {
-                const next = !darkMode;
-                setDarkMode(next);
-                saveUiPref({ darkMode: next });
-                toast(next ? 'Dark Theme ON' : 'Light Theme ON');
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-bold text-ink"
-            >
-              {darkMode ? <><Moon className="h-3.5 w-3.5" /> Dark</> : <><Sun className="h-3.5 w-3.5" /> Light</>}
-            </button>
-          </div>
-        </div>
-
-        {/* Device Layout & Studio Name */}
-        <div className="rounded-2xl border border-line bg-card p-5 space-y-4">
-          <h2 className="font-bold text-ink text-sm flex items-center gap-2">
-            <Smartphone className="h-4 w-4 text-indigo-500" /> Device Layout &amp; App Name
-          </h2>
-
-          <div className="space-y-2">
-            <div className="text-xs font-bold text-muted">
-              Device Mode (Detected: <span className="text-ink">{resolvedDeviceProfile}</span>)
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'auto', label: 'Auto Detect', icon: CheckCircle2 },
-                { id: 'android-mobile', label: 'Android Phone', icon: Smartphone },
-                { id: 'tablet', label: 'Tablet', icon: Tablet },
-                { id: 'desktop', label: 'Windows / PC', icon: Monitor }
-              ].map((d) => {
-                const Icon = d.icon;
-                return (
-                  <button
-                    key={d.id}
-                    onClick={() => {
-                      setDeviceProfile(d.id);
-                      saveUiPref({ deviceProfile: d.id });
-                      toast(`Device mode: ${d.label}`);
-                    }}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold border transition ${
-                      deviceProfile === d.id
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-elevated border-line text-ink'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" /> {d.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-2 pt-2 border-t border-line">
-            <label className="text-xs font-bold text-muted">Rename Your Studio</label>
-            <div className="flex gap-2">
-              <input
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                className="flex-1 rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink"
-              />
-              <button
-                onClick={async () => {
-                  const clean = nameInput.trim() || 'Zentra Studio';
-                  setAppName(clean);
-                  await kvSet('settings', { appName: clean });
-                  toast('Studio name saved');
-                }}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white"
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Security & Backup */}
-      <div className="rounded-2xl border border-line bg-card p-5 space-y-4">
-        <h2 className="font-bold text-ink text-sm flex items-center gap-2">
-          <Lock className="h-4 w-4 text-amber-500" /> Privacy PIN &amp; Backup
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-muted">4-Digit App PIN Lock (Optional)</label>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                maxLength={4}
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
-                placeholder="Enter 4 digits"
-                className="flex-1 rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink"
-              />
-              <button
-                onClick={async () => {
-                  if (pinInput.length !== 4) { toast('Enter 4 digits'); return; }
-                  await kvSet('pin_hash', await hashPIN(pinInput));
-                  setPinInput('');
-                  toast('PIN lock turned ON');
-                }}
-                className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950"
-              >
-                Set PIN
-              </button>
-              <button
-                onClick={async () => { await kvSet('pin_hash', ''); toast('PIN removed'); }}
-                className="rounded-xl bg-elevated border border-line px-3.5 py-2 text-xs font-bold text-ink"
-              >
-                Clear
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={async () => {
-                const dump = await exportFullBackup();
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }));
-                a.download = `azlan-creator-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
-                a.click();
-                toast('Backup file saved to your device');
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-elevated border border-line px-3.5 py-2 text-xs font-bold text-ink"
-            >
-              <Download className="h-3.5 w-3.5" /> Save Backup
-            </button>
-
-            <label className="inline-flex items-center gap-1.5 rounded-xl bg-elevated border border-line px-3.5 py-2 text-xs font-bold text-ink cursor-pointer">
-              <Upload className="h-3.5 w-3.5" /> Restore Backup
-              <input
-                type="file"
-                accept=".json"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (!f) return;
-                  const r = new FileReader();
-                  r.onload = async (ev) => {
-                    try {
-                      await importFullBackup(JSON.parse(ev.target.result));
-                      toast('Backup restored — reloading');
-                      setTimeout(() => location.reload(), 900);
-                    } catch {
-                      toast('Invalid backup file');
-                    }
-                  };
-                  r.readAsText(f);
-                }}
-              />
-            </label>
-
-            <button
-              onClick={async () => {
-                if (window.confirm('Erase ALL saved local data, notes, and settings on this device?')) {
-                  await wipeAllLocalData();
-                  toast('All local data erased');
-                  setTimeout(() => location.reload(), 900);
-                }
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2 text-xs font-bold text-rose-500"
-            >
-              <Trash2 className="h-3.5 w-3.5" /> Reset App
-            </button>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

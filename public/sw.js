@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zentra-studio-v500';
+const CACHE_NAME = 'zentra-studio-v600';
 const CORE = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
