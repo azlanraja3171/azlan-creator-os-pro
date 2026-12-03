@@ -30,7 +30,7 @@ const DEFAULT_CHECKLIST = [
 
 const OFFICIAL_RESOURCES = [
   { title: 'TikTok Creator Portal', desc: 'Official guides & growth best practices', url: 'https://www.tiktok.com/creators/creator-portal/' },
-  { title: 'Google AI Studio (Free Gemini API Key)', desc: 'Get your free Gemini 4 Hydrogen / 3.8 Flash key', url: 'https://aistudio.google.com/apikey' },
+  { title: 'Google AI Studio (Free Gemini API Key)', desc: 'Get your free Gemini API key from Google AI Studio', url: 'https://aistudio.google.com/apikey' },
   { title: 'YouTube Creators Hub', desc: 'Official YouTube Shorts & channel guidance', url: 'https://www.youtube.com/creators/' },
   { title: 'ASA UK Influencer Ad Guide', desc: 'Official UK CAP/CMA ad labelling rules', url: 'https://www.asa.org.uk/resource/influencers-guide.html' },
   { title: 'UK ICO SME Data Hub', desc: 'UK GDPR & DUAA 2025 guidance for UK creators', url: 'https://ico.org.uk/for-organisations/sme-web-hub/' }
@@ -54,7 +54,7 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
   const [profile, setProfile] = useState({ handle: '', niche: '', audience: '', followers: '', views: '' });
   const [consentGiven, setConsentGiven] = useState(false);
   const [bgRunnerActive, setBgRunnerActive] = useState(false);
-  const [tiktokSession, setTiktokSession] = useState({ connected: false, username: '', mode: 'Direct Creator Login (Zero API Key Needed)' });
+  const [tiktokSession, setTiktokSession] = useState({ connected: false, username: '', mode: 'Direct Creator Login (No API Key Needed)' });
   const [reminder, setReminder] = useState({ enabled: false, time: '19:00' });
   const [goals, setGoals] = useState([]);
   const [gForm, setGForm] = useState({ name: '', current: '', target: '' });
