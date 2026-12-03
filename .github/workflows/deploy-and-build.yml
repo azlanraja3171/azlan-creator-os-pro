@@ -1,4 +1,4 @@
-name: Build Zentra Studio Fresh v1.0.0 (Web, Android APK, Windows EXE)
+name: Build Zentra Studio v2.0.0 (TikTok + CapCut NLE + TikFinity)
 
 on:
   push:
@@ -72,12 +72,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
           cd ..
-          cp android/app/build/outputs/apk/debug/app-debug.apk Zentra-Studio-v1.0.0-Android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Zentra-Studio-v2.0.0-Android.apk
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zentra-Studio-v1.0.0-Android-APK
-          path: Zentra-Studio-v1.0.0-Android.apk
+          name: Zentra-Studio-v2.0.0-Android-APK
+          path: Zentra-Studio-v2.0.0-Android.apk
 
   build-windows-exe:
     runs-on: windows-latest
@@ -92,10 +92,10 @@ jobs:
       - name: Upload Windows EXE Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Zentra-Studio-v1.0.0-Windows-EXE
+          name: Zentra-Studio-v2.0.0-Windows-EXE
           path: dist-desktop/*.exe
 
-  publish-v1-release:
+  publish-v2-release:
     needs: [build-android-apk, build-windows-exe]
     runs-on: ubuntu-latest
     steps:
@@ -104,14 +104,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: artifacts
-      - name: Publish GitHub Release v1.0.0
+      - name: Publish GitHub Release v2.0.0
         uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: v1.0.0
-          name: Zentra Studio v1.0.0 (Fresh Build)
-          body: Fresh Zentra Studio v1.0.0 build for Android APK, Windows EXE, and Web.
+          tag_name: v2.0.0
+          name: Zentra Studio v2.0.0 (TikTok + CapCut NLE + TikFinity)
+          body: Zentra Studio v2.0.0 — 9:16 TikTok FYP Simulator & 5-slot navigation, CapCut-style multi-track NLE with draggable bilingual overlays, and TikFinity Live Desk (no spin wheel).
           files: |
             artifacts/**/*.apk
             artifacts/**/*.exe

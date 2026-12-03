@@ -3,26 +3,28 @@
 @tailwind utilities;
 
 :root {
-  --bg-app: #f3f5fa;
+  --bg-app: #f4f6fb;
   --bg-surface: #ffffff;
   --bg-elevated: #eaf0f8;
   --border-subtle: #d5dfee;
   --text-main: #0f172a;
   --text-soft: #475569;
-  --accent: #4f46e5;
-  --accent-soft: rgba(79, 70, 229, 0.12);
+  --accent: #fe2c55;
+  --accent-2: #25f4ee;
+  --studio: #6366f1;
   font-size: 16px;
 }
 
 .dark {
-  --bg-app: #080b13;
-  --bg-surface: #0f1524;
-  --bg-elevated: #172036;
-  --border-subtle: #25314d;
+  --bg-app: #000000;
+  --bg-surface: #0e1016;
+  --bg-elevated: #171a24;
+  --border-subtle: #262b3a;
   --text-main: #f8fafc;
   --text-soft: #94a3b8;
-  --accent: #6366f1;
-  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent: #fe2c55;
+  --accent-2: #25f4ee;
+  --studio: #6366f1;
 }
 
 html.font-large { font-size: 18px; }
@@ -46,6 +48,7 @@ html.reduced-motion *::after {
     color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
     -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
   }
 
   .urdu-nastaliq {
@@ -54,6 +57,15 @@ html.reduced-motion *::after {
     line-height: 2.35;
     letter-spacing: 0;
   }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-disc {
+  animation: spinSlow 6s linear infinite;
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }

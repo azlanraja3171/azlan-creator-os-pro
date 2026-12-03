@@ -1,8 +1,8 @@
 {
   "name": "zentra-studio",
   "private": true,
-  "version": "1.0.0",
-  "description": "Zentra Studio \u2014 Fresh cross-platform creator, media editor, and live broadcast workspace (Web, Android, Windows)",
+  "version": "2.0.0",
+  "description": "Zentra Studio v2.0.0 \u2014 All-in-One TikTok Preview, CapCut-Style NLE Editor, TikFinity Live Automation & Creator Studio",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {
