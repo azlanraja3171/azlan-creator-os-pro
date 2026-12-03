@@ -98,9 +98,10 @@ export async function exportFullBackup() {
   const keys = [
     'profile', 'connectors', 'analytics', 'calendar', 'goals', 'notes',
     'saved', 'hooks_custom', 'bio_links', 'gifts', 'shoutouts', 'rules',
-    'checklist', 'streak', 'complaints', 'settings', 'reminders'
+    'checklist', 'streak', 'complaints', 'settings', 'reminders',
+    'web_portals', 'creator_consent', 'ui_prefs'
   ];
-  const dump = { exportedAt: new Date().toISOString(), version: '3.5.0', data: {} };
+  const dump = { exportedAt: new Date().toISOString(), version: '3.6.0', data: {} };
   for (const k of keys) dump.data[k] = await kvGet(k, null);
   dump.projects = await listProjects();
   return dump;

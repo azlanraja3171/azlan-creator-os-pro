@@ -1,8 +1,8 @@
 {
   "name": "azlan-creator-os-pro",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
-  "description": "AzLan Creator OS Pro — Cross-Platform Creator Studio (Android API 36, iOS 26, Windows, macOS, Web PWA) with Video & Photo Studio, Multi-AI Connectors, Live Voice Translator, 25+ Fonts, TikFinity LIVE Cockpit & Cloudflare Edge Gateway.",
+  "description": "AzLan Creator OS Pro v3.6 — Simple-First Cross-Platform Creator Studio (Android APK, Windows PC, Web) with Visual Plain-English Guide, Settings Menu, Zero-API Weblink Portals, Video & Photo Studio, Urdu Nastaliq Translator & LIVE Cockpit.",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {

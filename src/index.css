@@ -10,6 +10,15 @@
   --border-line: #dde3ef;
   --text-ink: #0f172a;
   --text-muted: #475569;
+  font-size: 16px;
+}
+
+html.text-scale-large {
+  font-size: 18px;
+}
+
+html.text-scale-xl {
+  font-size: 20px;
 }
 
 .dark {

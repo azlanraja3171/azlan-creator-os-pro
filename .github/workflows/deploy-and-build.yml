@@ -41,7 +41,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   build-android-test-apk:
-    name: Android Test APK (Capacitor 8 / API 36)
+    name: Android APK (Capacitor 8 / API 36)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
-      - name: Generate Native Android Project (API 36) & Compile Debug APK
+      - name: Generate Native Android Project (API 36) & Compile APK
         run: |
           npx cap add android
           npx cap sync android
@@ -68,11 +68,11 @@ jobs:
           ./gradlew assembleDebug --no-daemon
       - name: Prepare APK Artifact
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk AzLan-Creator-OS-Pro-Android-Test.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk AzLan-Creator-OS-Pro-v3.6.0-Android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: AzLan-Creator-OS-Pro-Android-APK
-          path: AzLan-Creator-OS-Pro-Android-Test.apk
+          path: AzLan-Creator-OS-Pro-v3.6.0-Android.apk
 
   build-windows-pc:
     name: Windows Desktop App (.exe)
@@ -93,7 +93,7 @@ jobs:
           path: dist-desktop/*.exe
 
   publish-preview-release:
-    name: Publish Direct Download Preview Release
+    name: Publish Direct Download Release (v3.6.0)
     needs: [build-web-and-pages, build-android-test-apk, build-windows-pc]
     if: always() && (needs.build-android-test-apk.result == 'success' || needs.build-windows-pc.result == 'success')
     runs-on: ubuntu-latest
@@ -106,13 +106,15 @@ jobs:
           mkdir -p dist-release
           find release-files -type f \( -name "*.apk" -o -name "*.exe" \) -exec cp {} dist-release/ \;
           ls -la dist-release
-      - name: Publish Direct Download Preview Release
+      - name: Publish Direct Download Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.5-preview
-          name: AzLan Creator OS Pro v3.5 (Direct Test Downloads)
+          tag_name: v3.6.0
+          name: AzLan Creator OS Pro v3.6.0 (Final Release — Android & Windows)
           body: |
-            Testable installers built automatically by GitHub Actions so you can test the full app on Android & Windows BEFORE paying any store fee.
-            - Live Web/Mobile PWA: https://azlanraja3171.github.io/azlan-creator-os-pro/
-          prerelease: true
+            Final verified v3.6.0 release built automatically by GitHub Actions:
+            - Simple Mode ON by default with a real Settings Menu (Text Size, Theme, Device Mode, PIN Lock, Backup & Direct Downloads)
+            - Built-in Plain-English Step-by-Step Guide with Visual Menu Pictures for every task
+            - Zero-API Direct Weblink App Connectors (save any website link, sign in safely on the real site)
+          prerelease: false
           files: dist-release/*

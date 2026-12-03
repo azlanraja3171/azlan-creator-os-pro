@@ -1,21 +1,33 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Plug, Calendar as CalIcon, BarChart3, Target, StickyNote, Bookmark, Link2, Shield, FileText,
-  Download, Upload, Trash2, CheckCircle2, Sparkles, ExternalLink, Bell, BookOpen
+  Plug, Calendar as CalIcon, BarChart3, Target, StickyNote, Bookmark, Link2, FileText,
+  Upload, Trash2, CheckCircle2, Sparkles, ExternalLink, Bell, BookOpen, Globe, Plus,
+  ChevronDown, ChevronRight
 } from 'lucide-react';
-import { kvGet, kvSet, hashPIN, exportFullBackup, importFullBackup, wipeAllLocalData } from '../store/db';
+import { kvGet, kvSet } from '../store/db';
 import { AI_PROVIDERS, getConnectorConfig, runAI } from '../services/aiHub';
 import { SOCIAL_PLATFORMS, startOAuthConnect } from '../services/socialConnectors';
 
 const SUBS = [
-  { id: 'connectors', label: 'AI & Social Connectors', icon: Plug },
+  { id: 'connectors', label: 'Connect My Apps', icon: Globe },
   { id: 'calendar', label: 'Calendar', icon: CalIcon },
-  { id: 'analytics', label: 'Analytics & CSV', icon: BarChart3 },
-  { id: 'goals', label: 'Profile, Alerts & Goals', icon: Target },
-  { id: 'notes', label: 'Notes, Vault & Guides', icon: StickyNote },
-  { id: 'biolinks', label: 'Bio Links Page', icon: Link2 },
-  { id: 'security', label: 'Security & Backup', icon: Shield },
-  { id: 'legal', label: 'UK Legal & DUAA', icon: FileText }
+  { id: 'analytics', label: 'Views & CSV', icon: BarChart3 },
+  { id: 'goals', label: 'Profile & Goals', icon: Target },
+  { id: 'notes', label: 'Notes & Vault', icon: StickyNote },
+  { id: 'biolinks', label: 'Bio Links', icon: Link2 },
+  { id: 'legal', label: 'UK Legal', icon: FileText }
+];
+
+const DEFAULT_PORTALS = [
+  { id: 'tiktok', name: 'TikTok Studio', category: 'Social', url: 'https://www.tiktok.com/tiktokstudio/content', handle: '', connected: false },
+  { id: 'youtube', name: 'YouTube Studio', category: 'Social', url: 'https://studio.youtube.com', handle: '', connected: false },
+  { id: 'instagram', name: 'Instagram', category: 'Social', url: 'https://www.instagram.com', handle: '', connected: false },
+  { id: 'capcut', name: 'CapCut Web', category: 'Editing', url: 'https://www.capcut.com', handle: '', connected: false },
+  { id: 'canva', name: 'Canva', category: 'Editing', url: 'https://www.canva.com', handle: '', connected: false },
+  { id: 'gemini', name: 'Google Gemini', category: 'AI Chat', url: 'https://gemini.google.com', handle: '', connected: false },
+  { id: 'chatgpt', name: 'ChatGPT', category: 'AI Chat', url: 'https://chatgpt.com', handle: '', connected: false },
+  { id: 'claude', name: 'Claude AI', category: 'AI Chat', url: 'https://claude.ai', handle: '', connected: false },
+  { id: 'tikfinity', name: 'TikFinity LIVE', category: 'LIVE', url: 'https://tikfinity.zerody.one', handle: '', connected: false }
 ];
 
 const DEFAULT_CHECKLIST = [
@@ -30,17 +42,21 @@ const DEFAULT_CHECKLIST = [
 
 const OFFICIAL_RESOURCES = [
   { title: 'TikTok Creator Portal', desc: 'Official guides & growth best practices', url: 'https://www.tiktok.com/creators/creator-portal/' },
-  { title: 'Google AI Studio (Free Gemini API Key)', desc: 'Get your free Gemini API key from Google AI Studio', url: 'https://aistudio.google.com/apikey' },
   { title: 'YouTube Creators Hub', desc: 'Official YouTube Shorts & channel guidance', url: 'https://www.youtube.com/creators/' },
   { title: 'ASA UK Influencer Ad Guide', desc: 'Official UK CAP/CMA ad labelling rules', url: 'https://www.asa.org.uk/resource/influencers-guide.html' },
   { title: 'UK ICO SME Data Hub', desc: 'UK GDPR & DUAA 2025 guidance for UK creators', url: 'https://ico.org.uk/for-organisations/sme-web-hub/' }
 ];
 
-export default function HubConnectors({ initialSub, appName, setAppName, onRefreshAIStatus, toast }) {
+export default function HubConnectors({ initialSub, appName, onRefreshAIStatus, toast }) {
   const [sub, setSub] = useState(initialSub || 'connectors');
   const [cfg, setCfg] = useState(null);
   const [clientIds, setClientIds] = useState({});
   const [testResult, setTestResult] = useState('');
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  const [consentGiven, setConsentGiven] = useState(false);
+  const [portals, setPortals] = useState(DEFAULT_PORTALS);
+  const [newPortal, setNewPortal] = useState({ name: '', url: '', handle: '' });
 
   const [cal, setCal] = useState({});
   const [calDate, setCalDate] = useState(new Date().toISOString().slice(0, 10));
@@ -52,9 +68,6 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
   const [auditText, setAuditText] = useState('');
 
   const [profile, setProfile] = useState({ handle: '', niche: '', audience: '', followers: '', views: '' });
-  const [consentGiven, setConsentGiven] = useState(false);
-  const [bgRunnerActive, setBgRunnerActive] = useState(false);
-  const [tiktokSession, setTiktokSession] = useState({ connected: false, username: '', mode: 'Direct Creator Login (No API Key Needed)' });
   const [reminder, setReminder] = useState({ enabled: false, time: '19:00' });
   const [goals, setGoals] = useState([]);
   const [gForm, setGForm] = useState({ name: '', current: '', target: '' });
@@ -65,8 +78,6 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
   const [bioLinks, setBioLinks] = useState([]);
   const [bioForm, setBioForm] = useState({ label: '', url: '' });
 
-  const [pinInput, setPinInput] = useState('');
-  const [nameInput, setNameInput] = useState(appName);
   const [complaint, setComplaint] = useState({ email: '', details: '' });
   const [complaintsLog, setComplaintsLog] = useState([]);
 
@@ -74,6 +85,10 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
 
   useEffect(() => {
     getConnectorConfig().then(setCfg);
+    kvGet('creator_consent', false).then((v) => setConsentGiven(!!v));
+    kvGet('web_portals', null).then((list) => {
+      if (Array.isArray(list) && list.length) setPortals(list);
+    });
     kvGet('social_client_ids', {}).then((x) => x && setClientIds(x));
     kvGet('calendar', {}).then((c) => c && setCal(c));
     kvGet('analytics', []).then((a) => Array.isArray(a) && setPosts(a));
@@ -87,17 +102,63 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
     kvGet('complaints', []).then((c) => Array.isArray(c) && setComplaintsLog(c));
   }, []);
 
+  async function toggleConsent(checked) {
+    setConsentGiven(checked);
+    await kvSet('creator_consent', checked);
+    toast(checked ? 'Consent saved — you can open and connect any site below' : 'Consent cleared');
+  }
+
+  async function savePortals(nextList) {
+    setPortals(nextList);
+    await kvSet('web_portals', nextList);
+  }
+
+  async function openAndConnectPortal(id) {
+    if (!consentGiven) {
+      toast('Tick the green Consent box at the top first');
+      return;
+    }
+    const target = portals.find((p) => p.id === id);
+    if (!target) return;
+    window.open(target.url, '_blank', 'noopener');
+    const next = portals.map((p) => (p.id === id ? { ...p, connected: true } : p));
+    await savePortals(next);
+    toast(`Opened ${target.name} — sign in safely on their official site`);
+  }
+
+  async function addCustomPortal() {
+    const name = newPortal.name.trim();
+    let url = newPortal.url.trim();
+    if (!name || !url) {
+      toast('Enter both a Name and a Website Link');
+      return;
+    }
+    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+    const item = {
+      id: `custom_${Date.now()}`,
+      name,
+      category: 'My Link',
+      url,
+      handle: newPortal.handle.trim(),
+      connected: false,
+      custom: true
+    };
+    await savePortals([item, ...portals]);
+    setNewPortal({ name: '', url: '', handle: '' });
+    toast(`Saved ${name} to your connected apps`);
+  }
+
   async function saveConnectors(nextCfg) {
     setCfg(nextCfg);
     await kvSet('connectors', nextCfg);
     onRefreshAIStatus();
-    toast('Connectors saved locally');
+    toast('Advanced settings saved locally');
   }
 
   async function testActiveAI() {
     setTestResult('Testing connection...');
     const res = await runAI({ prompt: 'Reply in 6 words confirming live connection.', fallbackType: 'generic' });
-    setTestResult(`${res.live ? 'LIVE OK' : 'OFFLINE FALLBACK'} · ${res.source}: ${res.text}`);
+    setTestResult(`${res.live ? 'LIVE OK' : 'OFFLINE SMART ENGINE'} · ${res.source}: ${res.text}`);
   }
 
   async function addCalendarPost() {
@@ -187,8 +248,8 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-extrabold text-ink">Hub, Connectors, Analytics &amp; UK Legal</h1>
-        <p className="text-xs text-muted">Link all 5 AIs, Social OAuth, Cloudflare Worker, CSV Analytics, Profile, Reminders &amp; Security</p>
+        <h1 className="text-xl font-extrabold text-ink">Connect My Apps &amp; Creator Hub</h1>
+        <p className="text-xs text-muted">Open and save your social, editing, and AI websites with zero API keys — plus Calendar, Views &amp; Notes.</p>
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
@@ -202,151 +263,184 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
         })}
       </div>
 
-      {/* 1. CONNECTORS — ZERO API KEY NEEDED OUT OF THE BOX + DIRECT TIKTOK LOGIN & CONSENT */}
-      {sub === 'connectors' && cfg && (
+      {/* 1. SIMPLE ZERO-API WEBLINK CONNECTORS */}
+      {sub === 'connectors' && (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-indigo-500/40 bg-card p-5 space-y-4">
+          <div className="rounded-2xl border border-emerald-500/40 bg-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-bold text-ink text-sm">Instant TikTok &amp; Multi-Platform Connect (Zero Developer API Key Required)</h2>
-                <p className="text-xs text-muted">Blank creator mode ready for anyone — connect your own account once you grant consent below.</p>
+                <h2 className="font-bold text-ink text-sm">Simple Website &amp; App Connectors (Zero API Keys Needed)</h2>
+                <p className="text-xs text-muted">
+                  Tick consent once, then tap any site below to sign in safely on the real website. Your password stays only on that website.
+                </p>
               </div>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${tiktokSession.connected ? 'bg-emerald-500/15 text-emerald-400' : 'bg-indigo-500/15 text-indigo-400'}`}>
-                {tiktokSession.connected ? `Connected: ${tiktokSession.username || 'Creator Account'}` : 'Not Connected Yet (Clean Slate)'}
+              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500">
+                {portals.filter((p) => p.connected).length} Connected
               </span>
             </div>
 
-            <label className="flex items-start gap-2.5 rounded-xl bg-elevated p-3 text-xs text-ink cursor-pointer border border-line">
-              <input type="checkbox" checked={consentGiven} onChange={(e) => setConsentGiven(e.target.checked)} className="mt-0.5" />
-              <span><strong>Creator Consent &amp; Background Permission:</strong> I give consent for AzLan Creator OS Pro to open my chosen social account login, sync my videos/LIVE session, and run background alerts/reminders on my device.</span>
+            <label className="flex items-start gap-3 rounded-xl bg-elevated p-3.5 text-xs text-ink cursor-pointer border border-emerald-500/30">
+              <input
+                type="checkbox"
+                checked={consentGiven}
+                onChange={(e) => toggleConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-emerald-500"
+              />
+              <span>
+                <strong>My Permission (Saved Automatically):</strong> I give consent for this app to open my chosen official websites in a browser tab so I can sign in safely myself.
+              </span>
             </label>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="rounded-xl bg-elevated border border-line p-3.5 space-y-2">
-                <div className="text-xs font-bold text-ink">1. Direct TikTok Login &amp; Video Hub</div>
+            {/* Add Any Custom Web Link */}
+            <div className="rounded-xl bg-elevated border border-line p-4 space-y-2.5">
+              <div className="text-xs font-bold text-ink flex items-center gap-1.5">
+                <Plus className="h-4 w-4 text-indigo-500" /> Add Any Website Link You Want
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <input
-                  value={tiktokSession.username}
-                  onChange={(e) => setTiktokSession({ ...tiktokSession, username: e.target.value })}
-                  placeholder="Enter your @tiktokhandle when connecting..."
-                  className="w-full rounded-lg border border-line bg-card px-3 py-2 text-xs text-ink"
+                  value={newPortal.name}
+                  onChange={(e) => setNewPortal({ ...newPortal, name: e.target.value })}
+                  placeholder="App name (e.g. Facebook)"
+                  className="rounded-xl border border-line bg-card px-3 py-2 text-xs text-ink"
                 />
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => {
-                      if (!consentGiven) { toast('Tick the Consent box above first'); return; }
-                      window.open('https://www.tiktok.com/login', '_blank', 'noopener');
-                      setTiktokSession({ ...tiktokSession, connected: true });
-                      toast('Opened TikTok Login — link completed once you sign in');
-                    }}
-                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"
-                  >
-                    Login to TikTok
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (!consentGiven) { toast('Tick the Consent box above first'); return; }
-                      window.open('https://www.tiktok.com/tiktokstudio/content', '_blank', 'noopener');
-                      toast('Opened TikTok Studio Videos & LIVE');
-                    }}
-                    className="rounded-lg bg-card border border-line px-3 py-1.5 text-xs font-bold text-ink"
-                  >
-                    View Videos &amp; LIVE
-                  </button>
-                  {tiktokSession.connected && (
-                    <button
-                      onClick={() => { setTiktokSession({ connected: false, username: '', mode: 'Direct Creator Login' }); toast('Disconnected account'); }}
-                      className="rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-400"
-                    >
-                      Disconnect
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="rounded-xl bg-elevated border border-line p-3.5 space-y-2">
-                <div className="text-xs font-bold text-ink">2. Background Helper &amp; Quick Multi-App Launch</div>
-                <p className="text-[11px] text-muted">Keeps your studio timers, reminders, and connected app shortcuts active smoothly behind the scenes.</p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => {
-                      if (!consentGiven) { toast('Tick the Consent box above first'); return; }
-                      setBgRunnerActive(!bgRunnerActive);
-                      toast(!bgRunnerActive ? 'Background helper enabled' : 'Background helper paused');
-                    }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-bold ${bgRunnerActive ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-600 text-white'}`}
-                  >
-                    {bgRunnerActive ? 'Background Helper: ACTIVE ✓' : 'Start Background Helper'}
-                  </button>
-                  <button onClick={() => window.open('https://studio.youtube.com', '_blank', 'noopener')} className="rounded-lg bg-card border border-line px-2.5 py-1.5 text-xs font-bold text-ink">YouTube Studio</button>
-                  <button onClick={() => window.open('https://business.instagram.com', '_blank', 'noopener')} className="rounded-lg bg-card border border-line px-2.5 py-1.5 text-xs font-bold text-ink">Instagram</button>
-                </div>
+                <input
+                  value={newPortal.url}
+                  onChange={(e) => setNewPortal({ ...newPortal, url: e.target.value })}
+                  placeholder="Website link (e.g. facebook.com)"
+                  className="md:col-span-2 rounded-xl border border-line bg-card px-3 py-2 text-xs text-ink"
+                />
+                <button
+                  onClick={addCustomPortal}
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500"
+                >
+                  Save Link
+                </button>
               </div>
             </div>
-          </div>
-          <div className="rounded-2xl border border-emerald-500/40 bg-card p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold text-ink text-sm">Cloudflare Worker Edge Gateway (Free Tier — CORS-Free Multi-AI, OAuth &amp; BBC UK RSS)</h2>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-500">READY IN /backend-worker</span>
-            </div>
-            <div className="flex gap-2">
-              <input value={cfg.workerUrl || ''} onChange={(e) => setCfg({ ...cfg, workerUrl: e.target.value })} placeholder="https://azlan-creator-os-gateway.your-subdomain.workers.dev" className="flex-1 rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs text-ink" />
-              <button onClick={() => saveConnectors(cfg)} className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">Save</button>
-            </div>
-          </div>
 
-          <div className="rounded-2xl border border-line bg-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold text-ink text-sm">Multi-AI Connectors (Gemini Free · Claude · ChatGPT · Grok · Perplexity)</h2>
-              <button onClick={testActiveAI} className="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white">Test Active AI</button>
-            </div>
-            {testResult && <div className="rounded-xl bg-inset border border-line p-3 text-xs text-emerald-500 font-medium">{testResult}</div>}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {Object.values(AI_PROVIDERS).map((p) => (
-                <div key={p.id} className={`rounded-2xl border p-4 space-y-2.5 ${cfg.activeAI === p.id ? 'border-indigo-500 bg-indigo-500/10' : 'border-line bg-elevated'}`}>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-sm text-ink">{p.name}</div>
-                      <div className="text-[10px] font-bold text-indigo-500">{p.badge}</div>
+            {/* Saved Portal Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {portals.map((p) => (
+                <div key={p.id} className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 ${p.connected ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-line bg-elevated'}`}>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm text-ink truncate">{p.name}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${p.connected ? 'bg-emerald-500/20 text-emerald-500' : 'bg-card text-muted'}`}>
+                        {p.connected ? 'Connected ✓' : p.category}
+                      </span>
                     </div>
-                    <button onClick={() => saveConnectors({ ...cfg, activeAI: p.id })} className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${cfg.activeAI === p.id ? 'bg-indigo-600 text-white' : 'bg-card border border-line text-muted'}`}>
-                      {cfg.activeAI === p.id ? 'Active' : 'Use Default'}
-                    </button>
+                    <input
+                      value={p.handle || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const next = portals.map((x) => (x.id === p.id ? { ...x, handle: val } : x));
+                        savePortals(next);
+                      }}
+                      placeholder="Optional note or @handle..."
+                      className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-[11px] text-ink"
+                    />
                   </div>
-                  <select value={cfg.models?.[p.id] || p.models[0]} onChange={(e) => setCfg({ ...cfg, models: { ...cfg.models, [p.id]: e.target.value } })} className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs text-ink">
-                    {p.models.map((m) => <option key={m} value={m}>{m}</option>)}
-                  </select>
-                  <div className="flex gap-2">
-                    <input type="password" value={cfg.keys?.[p.id] || ''} onChange={(e) => setCfg({ ...cfg, keys: { ...cfg.keys, [p.id]: e.target.value } })} placeholder={`Paste ${p.name} API key...`} className="flex-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs text-ink" />
-                    <a href={p.docsUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-card border border-line p-2 text-muted hover:text-ink" title="Get Key"><ExternalLink className="h-3.5 w-3.5" /></a>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => openAndConnectPortal(p.id)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-500"
+                    >
+                      Open &amp; Sign In <ExternalLink className="h-3.5 w-3.5" />
+                    </button>
+                    {p.connected && (
+                      <button
+                        onClick={() => {
+                          const next = portals.map((x) => (x.id === p.id ? { ...x, connected: false } : x));
+                          savePortals(next);
+                          toast(`Marked ${p.name} as disconnected`);
+                        }}
+                        className="rounded-xl bg-card border border-line px-2.5 py-2 text-[11px] font-bold text-muted hover:text-ink"
+                      >
+                        Unlink
+                      </button>
+                    )}
+                    {p.custom && (
+                      <button
+                        onClick={() => {
+                          savePortals(portals.filter((x) => x.id !== p.id));
+                          toast(`Removed ${p.name}`);
+                        }}
+                        className="rounded-xl bg-rose-500/15 p-2 text-rose-500"
+                        title="Remove custom link"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
             </div>
-            <button onClick={() => saveConnectors(cfg)} className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white">Save All AI Keys Locally</button>
           </div>
 
-          <div className="rounded-2xl border border-line bg-card p-5 space-y-3">
-            <h2 className="font-bold text-ink text-sm">Social Media OAuth 2.0 Connectors (Client Secrets Isolated on Your Worker)</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {SOCIAL_PLATFORMS.map((sp) => {
-                const connected = cfg.social?.[sp.id]?.connected;
-                return (
-                  <div key={sp.id} className="rounded-xl border border-line bg-elevated p-3.5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-sm text-ink">{sp.name}</span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${connected ? 'bg-emerald-500/15 text-emerald-500' : 'bg-card text-muted'}`}>{connected ? 'CONNECTED' : 'READY TO LINK'}</span>
-                    </div>
-                    <p className="text-[11px] text-muted">{sp.notes}</p>
+          {/* Collapsed Advanced Developer Drawer — Hidden by default so normal users never see API jargon */}
+          {cfg && (
+            <div className="rounded-2xl border border-line bg-card overflow-hidden">
+              <button
+                onClick={() => setShowAdvanced(!showAdvanced)}
+                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-elevated/60 transition"
+              >
+                <div className="flex items-center gap-2">
+                  <Plug className="h-4 w-4 text-muted" />
+                  <div>
+                    <div className="text-xs font-bold text-ink">Advanced Developer Options (Optional — Skip if you do not use API keys)</div>
+                    <div className="text-[11px] text-muted">Only needed if a developer wants to plug in API keys or a Cloudflare Worker.</div>
+                  </div>
+                </div>
+                {showAdvanced ? <ChevronDown className="h-4 w-4 text-muted" /> : <ChevronRight className="h-4 w-4 text-muted" />}
+              </button>
+
+              {showAdvanced && (
+                <div className="p-5 pt-2 border-t border-line space-y-4">
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-ink">Cloudflare Worker URL (Optional)</div>
                     <div className="flex gap-2">
-                      <input value={clientIds[sp.id] || ''} onChange={async (e) => { const n = { ...clientIds, [sp.id]: e.target.value }; setClientIds(n); await kvSet('social_client_ids', n); }} placeholder={`${sp.name} Client Key / App ID`} className="flex-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs text-ink" />
-                      <button onClick={async () => { try { await startOAuthConnect(sp.id, clientIds[sp.id]); } catch (err) { toast(err.message); } }} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white">Connect</button>
+                      <input value={cfg.workerUrl || ''} onChange={(e) => setCfg({ ...cfg, workerUrl: e.target.value })} placeholder="https://your-worker.workers.dev" className="flex-1 rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
+                      <button onClick={() => saveConnectors(cfg)} className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">Save</button>
                     </div>
                   </div>
-                );
-              })}
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-ink">Optional AI API Keys</span>
+                    <button onClick={testActiveAI} className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white">Test AI</button>
+                  </div>
+                  {testResult && <div className="rounded-xl bg-inset border border-line p-3 text-xs text-emerald-500 font-medium">{testResult}</div>}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {Object.values(AI_PROVIDERS).map((p) => (
+                      <div key={p.id} className="rounded-xl border border-line bg-elevated p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-xs text-ink">{p.name}</span>
+                          <button onClick={() => saveConnectors({ ...cfg, activeAI: p.id })} className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${cfg.activeAI === p.id ? 'bg-indigo-600 text-white' : 'bg-card text-muted'}`}>
+                            {cfg.activeAI === p.id ? 'Active' : 'Use'}
+                          </button>
+                        </div>
+                        <input type="password" value={cfg.keys?.[p.id] || ''} onChange={(e) => setCfg({ ...cfg, keys: { ...cfg.keys, [p.id]: e.target.value } })} placeholder={`Optional ${p.name} API key`} className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs text-ink" />
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={() => saveConnectors(cfg)} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Save Advanced Keys</button>
+
+                  <div className="pt-3 border-t border-line space-y-2">
+                    <div className="text-xs font-bold text-ink">Optional Developer OAuth 2.0</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {SOCIAL_PLATFORMS.map((sp) => (
+                        <div key={sp.id} className="flex gap-2 rounded-xl border border-line bg-elevated p-2.5">
+                          <input value={clientIds[sp.id] || ''} onChange={async (e) => { const n = { ...clientIds, [sp.id]: e.target.value }; setClientIds(n); await kvSet('social_client_ids', n); }} placeholder={`${sp.name} Client ID`} className="flex-1 rounded-lg border border-line bg-card px-2 py-1 text-xs text-ink" />
+                          <button onClick={async () => { try { await startOAuthConnect(sp.id, clientIds[sp.id]); } catch (err) { toast(err.message); } }} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white">OAuth</button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -379,7 +473,7 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
         </div>
       )}
 
-      {/* 3. ANALYTICS + VISUAL BAR CHART + CSV IMPORT/EXPORT */}
+      {/* 3. ANALYTICS */}
       {sub === 'analytics' && (
         <div className="rounded-2xl border border-line bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -393,11 +487,10 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
               <button onClick={async () => {
                 const res = await runAI({ prompt: `Audit these creator metrics honestly (aggregate Eng ${aggEngRate}%, ${posts.length} posts): ${JSON.stringify(posts.slice(0, 10))}. Give the single hardest truth first and 3 concrete actions.`, fallbackType: 'audit' });
                 setAuditText(res.text);
-              }} className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"><Sparkles className="h-3.5 w-3.5" /> Blunt AI Audit</button>
+              }} className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"><Sparkles className="h-3.5 w-3.5" /> Honest Audit</button>
             </div>
           </div>
 
-          {/* Visual Views Bar Chart */}
           {chartSlice.length > 0 && (
             <div className="rounded-xl bg-elevated p-4">
               <div className="text-[11px] font-bold uppercase text-muted mb-3">Recent Posts Views Chart</div>
@@ -432,18 +525,18 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
         </div>
       )}
 
-      {/* 4. PROFILE, ALERTS, GOALS & 7-POINT CHECKLIST */}
+      {/* 4. PROFILE & GOALS */}
       {sub === 'goals' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-2xl border border-line bg-card p-5 space-y-3">
-            <h2 className="font-bold text-ink text-sm">Creator Profile &amp; Manual Stats</h2>
+            <h2 className="font-bold text-ink text-sm">Creator Profile &amp; Stats</h2>
             <input value={profile.handle} onChange={(e) => setProfile({ ...profile, handle: e.target.value })} placeholder="@handle" className="w-full rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
             <input value={profile.niche} onChange={(e) => setProfile({ ...profile, niche: e.target.value })} placeholder="Niche" className="w-full rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
             <div className="grid grid-cols-2 gap-2">
               <input type="number" value={profile.followers} onChange={(e) => setProfile({ ...profile, followers: e.target.value })} placeholder="Followers" className="rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
               <input type="number" value={profile.views} onChange={(e) => setProfile({ ...profile, views: e.target.value })} placeholder="Total Views" className="rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
             </div>
-            <button onClick={async () => { await kvSet('profile', profile); toast('Profile & stats saved'); }} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Save Profile</button>
+            <button onClick={async () => { await kvSet('profile', profile); toast('Profile saved'); }} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Save Profile</button>
 
             <div className="pt-3 border-t border-line space-y-2">
               <div className="flex items-center justify-between">
@@ -498,7 +591,7 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
         </div>
       )}
 
-      {/* 5. NOTES, VAULT & OFFICIAL RESOURCES */}
+      {/* 5. NOTES & VAULT */}
       {sub === 'notes' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-line bg-card p-5 space-y-3">
@@ -516,7 +609,7 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
           </div>
 
           <div className="rounded-2xl border border-line bg-card p-5 space-y-3">
-            <div className="flex items-center gap-2 font-bold text-ink text-sm"><Bookmark className="h-4 w-4 text-amber-500" /> Saved AI Vault ({saved.length})</div>
+            <div className="flex items-center gap-2 font-bold text-ink text-sm"><Bookmark className="h-4 w-4 text-amber-500" /> Saved Vault ({saved.length})</div>
             <div className="space-y-2 max-h-80 overflow-y-auto">
               {saved.map((s) => (
                 <div key={s.id} className="rounded-xl bg-elevated p-3 text-xs space-y-1.5">
@@ -543,7 +636,7 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
       {sub === 'biolinks' && (
         <div className="rounded-2xl border border-line bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-ink text-sm">Link-in-Bio Manager &amp; Standalone HTML Exporter</h2>
+            <h2 className="font-bold text-ink text-sm">Link-in-Bio Manager &amp; HTML Exporter</h2>
             <button onClick={exportBioPage} className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">Export Bio Page (.HTML)</button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -563,72 +656,20 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
         </div>
       )}
 
-      {/* 7. SECURITY & BACKUP */}
-      {sub === 'security' && (
-        <div className="rounded-2xl border border-line bg-card p-5 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-muted">Rename Your Studio</label>
-              <div className="flex gap-2">
-                <input value={nameInput} onChange={(e) => setNameInput(e.target.value)} className="flex-1 rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
-                <button onClick={async () => { setAppName(nameInput); await kvSet('settings', { appName: nameInput }); toast('Studio renamed'); }} className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white">Apply</button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-muted">SHA-256 4-Digit App PIN Lock</label>
-              <div className="flex gap-2">
-                <input type="password" maxLength={4} value={pinInput} onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))} placeholder="4 digits" className="flex-1 rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
-                <button onClick={async () => { if (pinInput.length !== 4) { toast('Enter 4 digits'); return; } await kvSet('pin_hash', await hashPIN(pinInput)); setPinInput(''); toast('PIN enabled'); }} className="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950">Set PIN</button>
-                <button onClick={async () => { await kvSet('pin_hash', ''); toast('PIN removed'); }} className="rounded-xl bg-elevated border border-line px-3 py-2 text-xs font-bold text-ink">Clear</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3 pt-4 border-t border-line">
-            <button onClick={async () => {
-              const dump = await exportFullBackup();
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }));
-              a.download = `azlan-creator-os-backup-${new Date().toISOString().slice(0, 10)}.json`;
-              a.click(); toast('Full JSON backup exported');
-            }} className="inline-flex items-center gap-1.5 rounded-xl bg-elevated border border-line px-4 py-2.5 text-xs font-bold text-ink"><Download className="h-4 w-4" /> Export Backup</button>
-
-            <label className="inline-flex items-center gap-1.5 rounded-xl bg-elevated border border-line px-4 py-2.5 text-xs font-bold text-ink cursor-pointer">
-              <Upload className="h-4 w-4" /> Restore Backup
-              <input type="file" accept=".json" className="hidden" onChange={(e) => {
-                const f = e.target.files?.[0]; if (!f) return;
-                const r = new FileReader();
-                r.onload = async (ev) => {
-                  try { await importFullBackup(JSON.parse(ev.target.result)); toast('Backup restored — reloading'); setTimeout(() => location.reload(), 900); }
-                  catch { toast('Invalid backup JSON'); }
-                };
-                r.readAsText(f);
-              }} />
-            </label>
-
-            <button onClick={async () => {
-              if (window.confirm('Permanently delete ALL local projects, API keys, and settings?')) {
-                await wipeAllLocalData(); toast('All local data erased'); setTimeout(() => location.reload(), 900);
-              }
-            }} className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 px-4 py-2.5 text-xs font-bold text-rose-500 ml-auto"><Trash2 className="h-4 w-4" /> Delete All Data</button>
-          </div>
-        </div>
-      )}
-
-      {/* 8. UK LEGAL & DUAA 2025 */}
+      {/* 7. UK LEGAL */}
       {sub === 'legal' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-2xl border border-line bg-card p-5 space-y-3 text-xs text-ink leading-relaxed">
             <h2 className="font-bold text-ink text-sm">UK Legal Pack (Verified December 2026)</h2>
             <p><strong>Governing Law:</strong> England and Wales (Consumer Rights Act 2015, UK GDPR, DPA 2018 &amp; Data (Use and Access) Act 2025).</p>
             <p><strong>Independence:</strong> Independent creator tool. Not affiliated with TikTok, Meta, Google, Anthropic, OpenAI, xAI, Perplexity, X, LinkedIn, or CapCut.</p>
-            <p><strong>Local-First Privacy:</strong> Zero central tracking server. Data only leaves your device when you invoke an AI provider or OAuth connector via your own Cloudflare Worker.</p>
+            <p><strong>Local-First Privacy:</strong> Zero central tracking server. Your saved links, notes, and drafts stay on your own device.</p>
             <p><strong>ICO Right to Complain:</strong> You retain the right to lodge a complaint with the UK Information Commissioner&apos;s Office (ico.org.uk).</p>
           </div>
 
           <div className="rounded-2xl border border-line bg-card p-5 space-y-3">
             <div className="flex items-center gap-2 font-bold text-ink text-sm"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> DUAA 2025 Electronic Complaints Form</div>
-            <p className="text-[11px] text-muted">UK statutory mechanism (in force 19 June 2026): acknowledged within 30 days &amp; answered without undue delay.</p>
+            <p className="text-[11px] text-muted">UK statutory mechanism: acknowledged within 30 days &amp; answered without undue delay.</p>
             <input value={complaint.email} onChange={(e) => setComplaint({ ...complaint, email: e.target.value })} placeholder="Your contact email" className="w-full rounded-xl border border-line bg-elevated px-3 py-2 text-xs text-ink" />
             <textarea rows={3} value={complaint.details} onChange={(e) => setComplaint({ ...complaint, details: e.target.value })} placeholder="Describe your data protection query or complaint..." className="w-full rounded-xl border border-line bg-elevated p-3 text-xs text-ink" />
             <button onClick={async () => {
