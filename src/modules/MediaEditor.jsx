@@ -488,6 +488,7 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
             </div>
 
             {mode === 'video' && currentClip && (
+              <>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-line">
                 <div>
                   <label className="text-[11px] text-muted">Trim End ({currentClip.trimEnd}s)</label>
@@ -538,6 +539,7 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
                   <button onClick={exportSRT} className="rounded bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 shrink-0">Save .SRT</button>
                 </div>
               )}
+              </>
             )}
           </div>
 
