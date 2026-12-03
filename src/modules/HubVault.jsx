@@ -1,22 +1,32 @@
-import React, { useState } from 'react';
-import { ShieldCheck, FolderKanban, Link2, ArrowLeft, Download } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import {
+  ShieldCheck, FolderKanban, Link2, ArrowLeft, Download, Upload, Trash2, Copy
+} from 'lucide-react';
 
 const CONNECTORS = [
-  { id: 'local-vault', name: 'Local Vault & Drafts', scope: 'LOCAL', detail: 'Saved directly on this device via IndexedDB.' },
+  { id: 'local-vault', name: 'Local Vault & Projects', scope: 'LOCAL', detail: 'Auto-saved on this device via IndexedDB.' },
+  { id: 'obs-bridge', name: 'OBS / LIVE Studio Overlay Export', scope: 'LOCAL', detail: 'Generates local PNG & HTML Browser Source files.' },
   { id: 'social-auth', name: 'External Creator Accounts', scope: 'EXTERNAL', detail: 'Requires external platform account & approval.' },
-  { id: 'mail-cal', name: 'Email & Calendar Link', scope: 'EXTERNAL', detail: 'Requires external provider permission when enabled.' }
+  { id: 'cloud-sync', name: 'External Cloud Backup', scope: 'EXTERNAL', detail: 'Requires external storage provider login.' }
 ];
 
-export default function HubVault({ consentGiven, onGrantConsent, profile, onSaveProfile, onReturnWorkspace, onNotify }) {
+export default function HubVault({
+  consentGiven, onGrantConsent, profile, onSaveProfile,
+  drafts, onDeleteDraft, onDuplicateDraft, onImportBackup,
+  onReturnWorkspace, onNotify
+}) {
   const [nameInput, setNameInput] = useState(profile.creatorName || '');
-  const [connectedMap, setConnectedMap] = useState({ 'local-vault': true });
+  const [currencyInput, setCurrencyInput] = useState(profile.currency || 'GBP (£)');
+  const [connectedMap, setConnectedMap] = useState({ 'local-vault': true, 'obs-bridge': true });
+  const importRef = useRef(null);
 
   const exportBackupJson = () => {
     const payload = JSON.stringify({
       version: '1.0.0',
       exportedAt: new Date().toISOString(),
       consentGiven,
-      profile
+      profile,
+      drafts
     }, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -28,8 +38,26 @@ export default function HubVault({ consentGiven, onGrantConsent, profile, onSave
     onNotify('Vault backup exported locally', 'local');
   };
 
+  const handleImportFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        onImportBackup(parsed);
+        onNotify('Vault backup restored locally', 'local');
+      } catch {
+        onNotify('Invalid backup JSON file', 'warn');
+      }
+    };
+    reader.readAsText(file);
+  };
+
   return (
     <div className="space-y-4">
+      <input ref={importRef} type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
+
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldCheck className={`w-4 h-4 ${consentGiven ? 'text-emerald-400' : 'text-amber-400'}`} />
@@ -39,17 +67,11 @@ export default function HubVault({ consentGiven, onGrantConsent, profile, onSave
         </div>
         <div className="flex items-center gap-2">
           {!consentGiven && (
-            <button
-              onClick={onGrantConsent}
-              className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-medium"
-            >
+            <button onClick={onGrantConsent} className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-medium">
               Approve Consent Once
             </button>
           )}
-          <button
-            onClick={onReturnWorkspace}
-            className="px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs flex items-center gap-1"
-          >
+          <button onClick={onReturnWorkspace} className="px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Studio
           </button>
         </div>
@@ -57,31 +79,66 @@ export default function HubVault({ consentGiven, onGrantConsent, profile, onSave
 
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
         <h2 className="font-semibold text-sm flex items-center gap-2">
-          <FolderKanban className="w-4 h-4 text-indigo-400" /> Fresh Setup & Local Vault
+          <FolderKanban className="w-4 h-4 text-indigo-400" /> Workspace Setup & Local Vault
         </h2>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
-            placeholder="Optional display label (leave blank for fresh start)..."
-            className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs outline-none focus:border-indigo-500"
+            placeholder="Creator display name (optional)..."
+            className="sm:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs outline-none focus:border-indigo-500"
           />
+          <select
+            value={currencyInput}
+            onChange={(e) => setCurrencyInput(e.target.value)}
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
+          >
+            <option>GBP (£)</option>
+            <option>USD ($)</option>
+            <option>EUR (€)</option>
+          </select>
+        </div>
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => {
-              onSaveProfile({ ...profile, creatorName: nameInput.trim(), setupComplete: true });
-              onNotify('Saved local profile preferences', 'local');
+              onSaveProfile({ ...profile, creatorName: nameInput.trim(), currency: currencyInput, setupComplete: true });
+              onNotify('Saved local workspace profile', 'local');
             }}
             className="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium"
           >
             Save Setup
           </button>
+          <button onClick={exportBackupJson} className="px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs flex items-center gap-1.5">
+            <Download className="w-3.5 h-3.5 text-indigo-400" /> Export Backup (JSON)
+          </button>
+          <button onClick={() => importRef.current?.click()} className="px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs flex items-center gap-1.5">
+            <Upload className="w-3.5 h-3.5 text-indigo-400" /> Restore Backup
+          </button>
         </div>
-        <button
-          onClick={exportBackupJson}
-          className="px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs flex items-center gap-1.5"
-        >
-          <Download className="w-3.5 h-3.5 text-indigo-400" /> Download Local Vault Backup (JSON)
-        </button>
+
+        <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+          <p className="text-xs font-semibold text-[var(--text-soft)]">Saved Local Drafts ({drafts.length})</p>
+          {drafts.length === 0 ? (
+            <p className="text-xs text-[var(--text-soft)]">No drafts saved yet. Save scripts from the Create tab to keep them here.</p>
+          ) : (
+            drafts.map((d) => (
+              <div key={d.id} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 flex items-center justify-between gap-2 text-xs">
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{d.title}</p>
+                  <p className="text-[11px] text-[var(--text-soft)] truncate">{d.savedAt}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button onClick={() => onDuplicateDraft(d)} className="p-1.5 rounded-lg bg-[var(--bg-surface)]" aria-label="Duplicate draft">
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => onDeleteDraft(d.id)} className="p-1.5 rounded-lg bg-[var(--bg-surface)] hover:text-rose-400" aria-label="Delete draft">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5">

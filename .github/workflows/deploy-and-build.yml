@@ -18,8 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-      - run: npm ci || npm install
+      - run: npm install
       - run: npm run build
       - name: Upload Web Artifact
         uses: actions/upload-pages-artifact@v3
@@ -36,13 +35,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
       - uses: android-actions/setup-android@v3
-      - run: npm ci || npm install
+      - run: npm install
       - run: npm run build
       - run: npx cap add android || true
       - run: npx cap sync android
@@ -88,8 +86,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
-      - run: npm ci || npm install
+      - run: npm install
       - run: npm run build
       - run: npx electron-builder --win --publish never
       - name: Upload Windows EXE Artifact
