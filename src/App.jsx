@@ -26,7 +26,8 @@ export default function App() {
 
   const [pinHash, setPinHash] = useState('');
   const [locked, setLocked] = useState(false);
-  const [aiStatus, setAiStatus] = useState({ live: false, label: 'Offline Engine · Add Key' });
+  const [aiStatus, setAiStatus] = useState({ live: true, label: 'Zero-API Studio Ready' });
+  const [deviceProfile, setDeviceProfile] = useState('auto');
   const [toastMsg, setToastMsg] = useState('');
 
   const toast = (msg) => {
