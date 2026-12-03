@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-app: #f4f6fb;
+  --bg-card: #ffffff;
+  --bg-elevated: #eef2f9;
+  --bg-inset: #f8fafc;
+  --border-line: #dde3ef;
+  --text-ink: #0f172a;
+  --text-muted: #475569;
+}
+
+.dark {
+  --bg-app: #07090e;
+  --bg-card: #0e121b;
+  --bg-elevated: #161c2a;
+  --bg-inset: #090c12;
+  --border-line: #1f283a;
+  --text-ink: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+@layer base {
+  html, body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    background-color: var(--bg-app);
+    color: var(--text-ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .urdu-text {
+    font-family: 'Noto Nastaliq Urdu', 'Gulzar', serif;
+    direction: rtl;
+    line-height: 2.35;
+    letter-spacing: 0;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+}

@@ -1,0 +1,43 @@
+workflows:
+  android-play-release:
+    name: Android Play Store Release (Capacitor 8 / API 36 / JDK 21)
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      node: 22
+      java: 21
+    scripts:
+      - name: Install & Build Web Assets
+        script: |
+          npm install
+          npm run build
+      - name: Sync Capacitor 8 Android (API 36) & Build Play AAB
+        script: |
+          npx cap add android || true
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+
+  ios-appstore-release:
+    name: iOS App Store Release (Xcode 26 / iOS 26 SDK)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 22
+      xcode: 26.0
+    scripts:
+      - name: Install & Build Web Assets
+        script: |
+          npm install
+          npm run build
+      - name: Sync Capacitor 8 iOS & Copy Privacy Manifest
+        script: |
+          npx cap add ios || true
+          cp ios-config/PrivacyInfo.xcprivacy ios/App/App/PrivacyInfo.xcprivacy
+          npx cap sync ios
+      - name: Archive IPA (Configure App Store Connect signing in Codemagic UI)
+        script: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos archive -archivePath build/App.xcarchive
+    artifacts:
+      - build/App.xcarchive

@@ -1,0 +1,65 @@
+{
+  "name": "azlan-creator-os-pro",
+  "version": "3.5.0",
+  "private": true,
+  "description": "AzLan Creator OS Pro — Cross-Platform Creator Studio (Android API 36, iOS 26, Windows, macOS, Web PWA) with Video & Photo Studio, Multi-AI Connectors, Live Voice Translator, 25+ Fonts, TikFinity LIVE Cockpit & Cloudflare Edge Gateway.",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cap:sync": "npm run build && npx cap sync",
+    "android:open": "npm run cap:sync && npx cap open android",
+    "ios:open": "npm run cap:sync && npx cap open ios",
+    "desktop:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
+    "desktop:build": "npm run build && electron-builder --win --mac",
+    "worker:dev": "cd backend-worker && npx wrangler dev",
+    "worker:deploy": "cd backend-worker && npx wrangler deploy"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.0.7",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "uk.azlanlens.creatoros",
+    "productName": "AzLan Creator OS Pro",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.video",
+      "target": [
+        "zip"
+      ]
+    }
+  }
+}
