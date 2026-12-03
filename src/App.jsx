@@ -28,6 +28,16 @@ export default function App() {
   const [locked, setLocked] = useState(false);
   const [aiStatus, setAiStatus] = useState({ live: true, label: 'Zero-API Studio Ready' });
   const [deviceProfile, setDeviceProfile] = useState('auto');
+
+  function detectDeviceProfile() {
+    if (typeof navigator === 'undefined') return 'desktop';
+    const ua = navigator.userAgent || '';
+    if (/android/i.test(ua)) return 'android-mobile';
+    if (/ipad|tablet/i.test(ua)) return 'tablet';
+    if (/iphone|ipod/i.test(ua)) return 'ios-mobile';
+    return 'desktop';
+  }
+  const resolvedDeviceProfile = deviceProfile === 'auto' ? detectDeviceProfile() : deviceProfile;
   const [toastMsg, setToastMsg] = useState('');
 
   const toast = (msg) => {
@@ -100,7 +110,7 @@ export default function App() {
         {activeSpace === 'media' && <MediaEditor initialSub={subTarget} incomingOverlay={incomingOverlay} toast={toast} />}
         {activeSpace === 'translate' && <TranslatorFonts initialSub={subTarget} onSendToEditor={handleSendToEditor} toast={toast} />}
         {activeSpace === 'live' && <LiveCommand toast={toast} />}
-        {activeSpace === 'hub' && <HubConnectors initialSub={subTarget} appName={appName} setAppName={setAppName} onRefreshAIStatus={refreshAIStatus} toast={toast} />}
+        {activeSpace === 'hub' && <HubConnectors initialSub={subTarget} appName={appName} setAppName={setAppName} deviceProfile={deviceProfile} resolvedDeviceProfile={resolvedDeviceProfile} setDeviceProfile={setDeviceProfile} onRefreshAIStatus={refreshAIStatus} toast={toast} />}
       </AppShell>
     </>
   );
