@@ -67,6 +67,20 @@ export default function LiveCommand({ toast }) {
   const [liveScene, setLiveScene] = useState('Main Camera + Chat');
   const [guests, setGuests] = useState(['Guest Slot 1 (Open)', 'Guest Slot 2 (Open)']);
   const [autoBotOn, setAutoBotOn] = useState(true);
+  const [livePlatforms, setLivePlatforms] = useState(['TikTok LIVE', 'YouTube LIVE']);
+  const [chatScreenA, setChatScreenA] = useState('TikTok LIVE');
+  const [chatScreenB, setChatScreenB] = useState('YouTube LIVE');
+
+  const ALL_LIVE_PLATFORMS = ['TikTok LIVE', 'YouTube LIVE', 'Instagram LIVE', 'Facebook LIVE', 'Twitch', 'X LIVE'];
+
+  function toggleLivePlatform(plat) {
+    setLivePlatforms((prev) => {
+      const next = prev.includes(plat) ? prev.filter((p) => p !== plat) : [...prev, plat];
+      if (next.length && !next.includes(chatScreenA)) setChatScreenA(next[0]);
+      if (next.length > 1 && !next.includes(chatScreenB)) setChatScreenB(next[1]);
+      return next;
+    });
+  }
 
   useEffect(() => {
     kvGet('gifts', []).then((g) => Array.isArray(g) && setGifts(g));
@@ -172,6 +186,62 @@ export default function LiveCommand({ toast }) {
 
   return (
     <div className="space-y-5">
+      {/* Multi-Platform LIVE Broadcaster + Max 2-Screen Comment Reader */}
+      <div className="rounded-2xl border border-line bg-card p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink">Multi-Platform LIVE Hub (All Socials)</h2>
+            <p className="text-[11px] text-muted">Pick which platforms go LIVE together, then view comments on up to 2 screens side-by-side for clear reading.</p>
+          </div>
+          <span className="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-400">
+            {livePlatforms.length} Platform{livePlatforms.length === 1 ? '' : 's'} Selected
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {ALL_LIVE_PLATFORMS.map((plat) => {
+            const active = livePlatforms.includes(plat);
+            return (
+              <button
+                key={plat}
+                onClick={() => toggleLivePlatform(plat)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition ${active ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-elevated text-muted border-line hover:text-ink'}`}
+              >
+                {active ? `LIVE ✓ ${plat}` : plat}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="pt-2 border-t border-line space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-ink">Split Comment Reader (Max 2 Platforms)</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <select value={chatScreenA} onChange={(e) => setChatScreenA(e.target.value)} className="rounded-lg border border-line bg-elevated px-2 py-1 text-xs text-ink">
+                {ALL_LIVE_PLATFORMS.map((p) => <option key={p} value={p}>Screen 1: {p}</option>)}
+              </select>
+              <select value={chatScreenB} onChange={(e) => setChatScreenB(e.target.value)} className="rounded-lg border border-line bg-elevated px-2 py-1 text-xs text-ink">
+                <option value="NONE">Single Screen Only (1 Platform)</option>
+                {ALL_LIVE_PLATFORMS.filter((p) => p !== chatScreenA).map((p) => <option key={p} value={p}>Screen 2: {p}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div className={`grid grid-cols-1 ${chatScreenB !== 'NONE' ? 'md:grid-cols-2' : ''} gap-3`}>
+            <div className="rounded-xl border border-line bg-inset p-3">
+              <div className="text-[11px] font-bold text-indigo-400 mb-1">Screen 1 — {chatScreenA}</div>
+              <p className="text-xs text-muted">Live feed &amp; comment stream ready. Connect your account or trigger a test alert below to read comments clearly.</p>
+            </div>
+            {chatScreenB !== 'NONE' && (
+              <div className="rounded-xl border border-line bg-inset p-3">
+                <div className="text-[11px] font-bold text-emerald-400 mb-1">Screen 2 — {chatScreenB}</div>
+                <p className="text-xs text-muted">Second platform comment view side-by-side (capped at 2 screens max so text stays large and easy to read).</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="rounded-2xl border border-line bg-card p-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-bold uppercase text-muted mr-1">LIVE Studio Scene:</span>

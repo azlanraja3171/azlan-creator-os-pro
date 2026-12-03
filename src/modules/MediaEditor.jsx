@@ -37,7 +37,23 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
   const [speedRamp, setSpeedRamp] = useState('linear');
   const [keyframeAnim, setKeyframeAnim] = useState(true);
   const [autoCaptionDraft, setAutoCaptionDraft] = useState('');
+  const [qualityMode, setQualityMode] = useState('auto'); // 'auto' | '4k' | '1080p' | '720p'
+  const [resolvedQuality, setResolvedQuality] = useState('1080p');
   const [exportRes, setExportRes] = useState('1080p');
+
+  React.useEffect(() => {
+    if (qualityMode !== 'auto') {
+      setResolvedQuality(qualityMode);
+      setExportRes(qualityMode);
+      return;
+    }
+    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
+    const cores = typeof navigator !== 'undefined' ? (navigator.hardwareConcurrency || 4) : 4;
+    const mem = typeof navigator !== 'undefined' ? (navigator.deviceMemory || 4) : 4;
+    const picked = (dpr >= 3 && cores >= 8 && mem >= 8) ? '4k' : (dpr >= 2 && cores >= 4) ? '1080p' : '720p';
+    setResolvedQuality(picked);
+    setExportRes(picked);
+  }, [qualityMode]);
   const [aspect, setAspect] = useState('9:16');
   const [clips, setClips] = useState([
     { id: 'demo-1', name: 'Cold Open Food Reveal (Demo)', type: 'demo', color: '#312e81', duration: 2.2, speed: 1.0, trimStart: 0, trimEnd: 2.2, transition: 'cut' },
@@ -493,6 +509,17 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
                     <option value="cut">Hard Cut</option><option value="zoom">Zoom</option><option value="fade">Crossfade</option><option value="slide">Slide</option>
                   </select>
                 </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-muted">Display / Export Quality:</span>
+                  {['auto', '4k', '1080p', '720p'].map((q) => (
+                    <button key={q} onClick={() => { setQualityMode(q); toast(q === 'auto' ? `Auto quality (${resolvedQuality.toUpperCase()})` : `Manual quality: ${q.toUpperCase()}`); }} className={`rounded-lg px-2 py-1 text-[11px] font-bold uppercase ${qualityMode === q ? 'bg-indigo-600 text-white' : 'bg-elevated text-muted hover:text-ink'}`}>
+                      {q === 'auto' ? `Auto (${resolvedQuality.toUpperCase()})` : q.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px] text-emerald-400 font-semibold">High-Pixel Engine Ready</span>
               </div>
               <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line text-xs">
                 <label className="inline-flex items-center gap-1.5 text-ink cursor-pointer"><input type="checkbox" checked={bgRemove} onChange={(e) => setBgRemove(e.target.checked)} /> Auto BG Cutout</label>
