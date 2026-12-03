@@ -1,6 +1,6 @@
-import { contextBridge, ipcRenderer } from 'electron';
-contextBridge.exposeInMainWorld('azlanDesktop', {
-  isDesktop: true,
-  platform: process.platform,
-  saveFile: (payload) => ipcRenderer.invoke('desktop:save-file', payload)
+const { contextBridge } = require('electron');
+
+contextBridge.exposeInMainWorld('zentraDesktop', {
+  platform: 'windows',
+  version: '1.0.0'
 });

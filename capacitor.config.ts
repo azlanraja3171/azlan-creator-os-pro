@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'uk.azlanlens.creatoros',
+  appId: 'com.zentrastudio.app',
   appName: 'Zentra Studio',
   webDir: 'dist',
   server: {
@@ -13,14 +13,10 @@ const config: CapacitorConfig = {
       insetsHandling: 'disable'
     }
   },
-  ios: {
-    contentInset: 'automatic',
-    preferredContentMode: 'mobile'
-  },
   android: {
-    webContentsDebuggingEnabled: true,
     allowMixedContent: false,
-    backgroundColor: '#07090e'
+    backgroundColor: '#090c14',
+    webContentsDebuggingEnabled: true
   }
 };
 

@@ -1,47 +1,46 @@
 {
   "name": "zentra-studio",
-  "version": "6.0.0",
   "private": true,
-  "description": "Zentra Studio v6.0.0 \u2014 Flagship Creator Studio with Pinned Monitor Workspace, Multi-Track Video/Photo Editor, Real Chroma Key, Bilingual English + Urdu Nastaliq Overlays, Unified Live Desk, In-App Consent & Portal Sheet, and Clean Settings.",
+  "version": "1.0.0",
+  "description": "Zentra Studio \u2014 Fresh cross-platform creator, media editor, and live broadcast workspace (Web, Android, Windows)",
   "type": "module",
   "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "cap:sync": "npm run build && npx cap sync",
-    "android:open": "npm run cap:sync && npx cap open android",
-    "ios:open": "npm run cap:sync && npx cap open ios",
-    "desktop:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && electron .\"",
-    "desktop:build": "npm run build && electron-builder --win --mac",
-    "worker:dev": "cd backend-worker && npx wrangler dev",
-    "worker:deploy": "cd backend-worker && npx wrangler deploy"
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "electron:build": "vite build && electron-builder --win --publish never"
   },
   "dependencies": {
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
     "@capacitor/app": "^8.0.0",
-    "@capacitor/haptics": "^8.0.0",
-    "@capacitor/share": "^8.0.0"
+    "@capacitor/browser": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@ffmpeg/ffmpeg": "^0.12.10",
+    "@ffmpeg/util": "^0.12.1",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@capacitor/android": "^8.0.0",
     "@capacitor/cli": "^8.0.0",
-    "@capacitor/ios": "^8.0.0",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
-    "concurrently": "^9.1.0",
-    "electron": "^33.2.0",
+    "electron": "^33.2.1",
     "electron-builder": "^25.1.8",
     "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "vite": "^6.0.7",
-    "wait-on": "^8.0.1"
+    "tailwindcss": "^3.4.15",
+    "vite": "^5.4.11"
   },
   "build": {
-    "appId": "uk.azlanlens.creatoros",
+    "appId": "com.zentrastudio.app",
     "productName": "Zentra Studio",
     "directories": {
       "output": "dist-desktop"
@@ -52,14 +51,17 @@
     ],
     "win": {
       "target": [
-        "portable"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
-    "mac": {
-      "category": "public.app-category.video",
-      "target": [
-        "zip"
-      ]
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
     }
   }
 }
