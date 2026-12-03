@@ -8,6 +8,7 @@ let mainWindow = null;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
+    title: 'Zentra Studio',
     width: 1440,
     height: 920,
     minWidth: 960,

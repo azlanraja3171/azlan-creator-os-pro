@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'uk.azlanlens.creatoros',
-  appName: 'AzLan Creator OS Pro',
+  appName: 'Zentra Studio',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

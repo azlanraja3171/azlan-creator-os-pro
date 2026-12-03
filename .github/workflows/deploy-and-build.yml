@@ -1,4 +1,4 @@
-name: Build & Deploy AzLan Creator OS Pro
+name: Build & Deploy Zentra Studio
 
 on:
   push:
@@ -68,11 +68,11 @@ jobs:
           ./gradlew assembleDebug --no-daemon
       - name: Prepare APK Artifact
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk AzLan-Creator-OS-Pro-v3.6.0-Android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Zentra-Studio-v4.0.0-Android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: AzLan-Creator-OS-Pro-Android-APK
-          path: AzLan-Creator-OS-Pro-v3.6.0-Android.apk
+          name: Zentra-Studio-Android-APK
+          path: Zentra-Studio-v4.0.0-Android.apk
 
   build-windows-pc:
     name: Windows Desktop App (.exe)
@@ -89,11 +89,11 @@ jobs:
           npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: AzLan-Creator-OS-Pro-Windows
+          name: Zentra-Studio-Windows
           path: dist-desktop/*.exe
 
   publish-preview-release:
-    name: Publish Direct Download Release (v3.6.0)
+    name: Publish Direct Download Release (v4.0.0)
     needs: [build-web-and-pages, build-android-test-apk, build-windows-pc]
     if: always() && (needs.build-android-test-apk.result == 'success' || needs.build-windows-pc.result == 'success')
     runs-on: ubuntu-latest
@@ -109,12 +109,15 @@ jobs:
       - name: Publish Direct Download Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.6.0
-          name: AzLan Creator OS Pro v3.6.0 (Final Release — Android & Windows)
+          tag_name: v4.0.0
+          name: Zentra Studio v4.0.0 (Android APK & Windows EXE)
           body: |
-            Final verified v3.6.0 release built automatically by GitHub Actions:
-            - Simple Mode ON by default with a real Settings Menu (Text Size, Theme, Device Mode, PIN Lock, Backup & Direct Downloads)
-            - Built-in Plain-English Step-by-Step Guide with Visual Menu Pictures for every task
-            - Zero-API Direct Weblink App Connectors (save any website link, sign in safely on the real site)
+            Zentra Studio v4.0.0 — Complete Rebrand & All-in-One Creator Studio:
+            - Clean 5-tab interface (Home, Edit, Live, Hub, Settings) with Simple Mode on by default
+            - Built-in watermark-free Video & Photo Editor with trim, speed, look presets, pixel filters, vignette, voiceover recorder, bilingual English + Urdu Nastaliq overlays, 9:16 safe-zone guide, and PNG/WebM/SRT export
+            - Built-in Bilingual Content Pack, Hook Scorer, UK Ad Compliance Scanner & Voice Translator
+            - Unified Live Desk with Direct RTMP setup, Transparent Overlay HTML export, Scene Switcher, Goal Bar, Battle Timer, Interactive Spin Wheel, and Gift-to-Sound + TTS Alerts
+            - Consent-First Account Hub with Cloudflare OAuth Relay support (Outlook/Hotmail, Gmail, YouTube, TikTok)
+            - Real-time Auto-Updater checking GitHub Releases automatically plus Offline Picture Guide, PIN Lock & JSON Backup
           prerelease: false
           files: dist-release/*
