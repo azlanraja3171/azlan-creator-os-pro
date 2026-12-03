@@ -18,6 +18,7 @@ const config: CapacitorConfig = {
     preferredContentMode: 'mobile'
   },
   android: {
+    webContentsDebuggingEnabled: true,
     allowMixedContent: false,
     backgroundColor: '#07090e'
   }
