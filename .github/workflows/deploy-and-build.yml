@@ -1,0 +1,118 @@
+name: Build & Deploy AzLan Creator OS Pro
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-web-and-pages:
+    name: Web Build & Live GitHub Pages App
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install & Build Web App
+        run: |
+          npm install
+          npm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy Live HTTPS App to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-android-test-apk:
+    name: Android Test APK (Capacitor 8 / API 36)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Ensure Android SDK 36 installed
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
+      - name: Install & Build Web Bundle
+        run: |
+          npm install
+          npm run build
+      - name: Generate Native Android Project (API 36) & Compile Debug APK
+        run: |
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Prepare APK Artifact
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk AzLan-Creator-OS-Pro-Android-Test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AzLan-Creator-OS-Pro-Android-APK
+          path: AzLan-Creator-OS-Pro-Android-Test.apk
+
+  build-windows-pc:
+    name: Windows Desktop App (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Windows Portable EXE
+        run: |
+          npm install
+          npm run build
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AzLan-Creator-OS-Pro-Windows
+          path: dist-desktop/*.exe
+
+  publish-preview-release:
+    name: Publish Direct Download Preview Release
+    needs: [build-web-and-pages, build-android-test-apk, build-windows-pc]
+    if: always() && (needs.build-android-test-apk.result == 'success' || needs.build-windows-pc.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+      - name: Collect Built Installers
+        run: |
+          mkdir -p dist-release
+          find release-files -type f \( -name "*.apk" -o -name "*.exe" \) -exec cp {} dist-release/ \;
+          ls -la dist-release
+      - name: Publish Direct Download Preview Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.5-preview
+          name: AzLan Creator OS Pro v3.5 (Direct Test Downloads)
+          body: |
+            Testable installers built automatically by GitHub Actions so you can test the full app on Android & Windows BEFORE paying any store fee.
+            - Live Web/Mobile PWA: https://azlanraja3171.github.io/azlan-creator-os-pro/
+          prerelease: true
+          files: dist-release/*
