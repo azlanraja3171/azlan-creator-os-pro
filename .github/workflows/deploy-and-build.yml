@@ -39,7 +39,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       - run: npm install
       - run: npm run build
       - run: npx cap add android || true
@@ -70,6 +69,7 @@ jobs:
       - name: Assemble Android Debug APK
         run: |
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk Zentra-Studio-v1.0.0-Android.apk
