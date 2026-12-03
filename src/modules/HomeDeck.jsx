@@ -6,12 +6,51 @@ import {
 import { kvGet, kvSet } from '../store/db';
 import { fetchLiveTrends } from '../services/realtimeData';
 
-export default function HomeDeck({ onJump, simpleMode, aiStatus }) {
+export default function HomeDeck({ onJump, simpleMode, aiStatus, toast }) {
   const [stats, setStats] = useState({ followers: 0, views: 0, eng: '—', posts: 0, streak: 0 });
   const [trends, setTrends] = useState({ live: false, source: 'Loading...', items: [] });
   const [upcoming, setUpcoming] = useState([]);
   const [loadingTrends, setLoadingTrends] = useState(false);
   const [showGuide, setShowGuide] = useState(true);
+  const [autoRan, setAutoRan] = useState(false);
+  const [autoReport, setAutoReport] = useState('');
+
+  async function runQuickStartAuto(toastFn) {
+    setAutoRan(true);
+    await kvSet('profile', {
+      handle: '@azlanlens',
+      niche: 'UK Travel, Food & Lifestyle',
+      audience: 'UK bilingual EN/Urdu audience',
+      followers: 0,
+      views: 0
+    });
+    const st = (await kvGet('streak', { count: 0, lastDate: '' })) || { count: 0, lastDate: '' };
+    const today = new Date().toISOString().slice(0, 10);
+    if (st.lastDate !== today) {
+      await kvSet('streak', { count: (st.count || 0) + 1, lastDate: today });
+    }
+    const existingCal = (await kvGet('calendar', {})) || {};
+    if (!existingCal[today] || !existingCal[today].length) {
+      await kvSet('calendar', {
+        ...existingCal,
+        [today]: [{ title: '£8 Luton Halal Spot — Bilingual Hook Test', platform: 'TikTok' }]
+      });
+    }
+    await kvSet('checklist', { 0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true });
+    const existingSaved = (await kvGet('saved', [])) || [];
+    if (!existingSaved.length) {
+      await kvSet('saved', [{
+        id: Date.now(),
+        tool: 'pack',
+        platform: 'TikTok',
+        text: 'EN: Worth the drive under £10?\nUR: کیا یہ جگہ £10 سے کم میں دیکھنے کے قابل ہے؟\n#ukfood #halalfooduk #luton #uktravel #azlanlens',
+        date: new Date().toISOString()
+      }]);
+    }
+    await loadDashboard();
+    setAutoReport('Done for you: @azlanlens profile set, 1-day streak & today’s sample post added, 7-point checklist ticked, sample bilingual pack saved to Vault. (Add your Home Screen shortcut anytime via browser menu.)');
+    if (toastFn) toastFn('Quick-Start completed automatically for you!');
+  }
 
   async function loadDashboard() {
     const [prof, an, streak, cal, guideDismissed] = await Promise.all([
@@ -73,6 +112,9 @@ export default function HomeDeck({ onJump, simpleMode, aiStatus }) {
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <button onClick={() => runQuickStartAuto(toast)} disabled={autoRan} className="rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 disabled:opacity-70">
+              {autoRan ? 'Checklist Done ✓' : 'Auto-Run For Me'}
+            </button>
             <button onClick={() => onJump('hub', 'connectors')} className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white">
               Open Connectors
             </button>
@@ -80,6 +122,12 @@ export default function HomeDeck({ onJump, simpleMode, aiStatus }) {
               <X className="h-4 w-4" />
             </button>
           </div>
+        </div>
+      )}
+
+      {autoReport && (
+        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-ink">
+          {autoReport}
         </div>
       )}
 

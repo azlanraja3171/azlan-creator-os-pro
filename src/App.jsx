@@ -94,7 +94,7 @@ export default function App() {
         collapsed={collapsed}
         setCollapsed={setCollapsed}
       >
-        {activeSpace === 'home' && <HomeDeck onJump={handleJump} simpleMode={simpleMode} aiStatus={aiStatus} />}
+        {activeSpace === 'home' && <HomeDeck onJump={handleJump} simpleMode={simpleMode} aiStatus={aiStatus} toast={toast} />}
         {activeSpace === 'create' && <CreateStudio initialSub={subTarget} prefillTopic={prefillTopic} onSendToEditor={handleSendToEditor} toast={toast} />}
         {activeSpace === 'media' && <MediaEditor initialSub={subTarget} incomingOverlay={incomingOverlay} toast={toast} />}
         {activeSpace === 'translate' && <TranslatorFonts initialSub={subTarget} onSendToEditor={handleSendToEditor} toast={toast} />}
