@@ -65,7 +65,7 @@ export default function HomeDeck({ onJump, onOpenGuide, simpleMode }) {
           <div className="text-xs text-ink space-y-0.5">
             <div className="font-bold">Ready to Use Right Now — Zero API Keys or Coding Needed</div>
             <div className="text-muted">
-              New here? Tap <strong>Picture Guide</strong> to see every menu explained in plain English, or tap <strong>Connect My Apps</strong> to save your TikTok, YouTube &amp; CapCut links.
+              New here? Tap <strong>Picture Guide</strong> to see every menu explained in plain English, or tap <strong>Connect My Apps</strong> to manage your connected accounts, calendar, and video projects.
             </div>
           </div>
         </div>
@@ -91,7 +91,7 @@ export default function HomeDeck({ onJump, onOpenGuide, simpleMode }) {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Flame className="h-3.5 w-3.5 text-amber-300" />
-              <span>v3.6 Simple Creator Studio · {stats.streak} Day Streak</span>
+              <span>Zentra Studio · {stats.streak} Day Streak</span>
             </div>
             <h1 className="mt-3 text-2xl md:text-3xl font-extrabold tracking-tight">
               Pick a Job Below — Everything in One Place
@@ -118,7 +118,7 @@ export default function HomeDeck({ onJump, onOpenGuide, simpleMode }) {
           { title: '2. Video & Photo Studio', desc: 'Add English + Urdu Nastaliq text overlays & safe-zone previews.', icon: Clapperboard, color: 'text-emerald-500 bg-emerald-500/15', space: 'media', sub: 'video' },
           { title: '3. Urdu Translate & Fonts', desc: 'Translate voice or text into real Nastaliq Urdu + 25 fonts.', icon: Languages, color: 'text-amber-500 bg-amber-500/15', space: 'translate', sub: 'translator' },
           { title: '4. LIVE Stream Cockpit', desc: 'Battle timer, £ gift calculator, sound buttons & shoutouts.', icon: Radio, color: 'text-rose-500 bg-rose-500/15', space: 'live', sub: null },
-          { title: '5. Connect My Apps (No API)', desc: 'Save & open TikTok, YouTube, CapCut, Canva, Gemini & ChatGPT.', icon: Globe, color: 'text-sky-500 bg-sky-500/15', space: 'hub', sub: 'connectors' },
+          { title: '5. Connect My Apps (No API)', desc: 'Manage connected accounts, calendar, analytics & bio links.', icon: Globe, color: 'text-sky-500 bg-sky-500/15', space: 'hub', sub: 'connectors' },
           { title: '6. Settings & Downloads', desc: 'Bigger text, Light/Dark theme, PIN lock, Backup & APK/EXE.', icon: Settings, color: 'text-violet-500 bg-violet-500/15', space: 'settings', sub: null }
         ].map((card) => {
           const Icon = card.icon;

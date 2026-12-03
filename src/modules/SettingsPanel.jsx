@@ -6,8 +6,8 @@ import {
 import { kvSet, hashPIN, exportFullBackup, importFullBackup, wipeAllLocalData } from '../store/db';
 
 const REPO_URL = ['https:/', 'github.com', 'azlanraja3171', 'azlan-creator-os-pro'].join('/');
-const APK_URL = `${REPO_URL}/releases/download/v3.6.0/AzLan-Creator-OS-Pro-v3.6.0-Android.apk`;
-const EXE_URL = `${REPO_URL}/releases/download/v3.6.0/AzLan.Creator.OS.Pro.3.6.0.exe`;
+const APK_URL = `${REPO_URL}/releases/download/v5.0.0/Zentra-Studio-v5.0.0-Android.apk`;
+const EXE_URL = `${REPO_URL}/releases/download/v5.0.0/Zentra.Studio.5.0.0.exe`;
 const RELEASES_URL = `${REPO_URL}/releases/latest`;
 
 export default function SettingsPanel({
@@ -16,7 +16,7 @@ export default function SettingsPanel({
   darkMode, setDarkMode,
   textScale, setTextScale,
   deviceProfile, resolvedDeviceProfile, setDeviceProfile,
-  onOpenGuide, toast
+  onOpenGuide, updateStatus, updateInfo, lastChecked, onCheckUpdates, toast
 }) {
   const [nameInput, setNameInput] = useState(appName);
   const [pinInput, setPinInput] = useState('');
@@ -53,15 +53,28 @@ export default function SettingsPanel({
       <div className="rounded-2xl border border-indigo-500/40 bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-bold text-ink text-sm">Download &amp; Install Latest App (v3.6.0)</h2>
+            <h2 className="font-bold text-ink text-sm">Auto-Updates &amp; Direct Installers</h2>
             <p className="text-xs text-muted">One-tap installers for Android phones (Samsung S26 Ultra) and Windows PC.</p>
           </div>
-          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-500">v3.6.0 Final</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-500">
+              {updateStatus === 'available' ? `New ${updateInfo?.tag} Ready` : updateStatus === 'offline' ? 'Offline' : 'v5.0.0 Installed'}
+            </span>
+            {onCheckUpdates && (
+              <button
+                onClick={onCheckUpdates}
+                disabled={updateStatus === 'checking'}
+                className="rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 disabled:opacity-50"
+              >
+                {updateStatus === 'checking' ? 'Checking...' : 'Check for Updates'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <a
-            href={APK_URL}
+            href={updateInfo?.apkUrl || APK_URL}
             target="_blank"
             rel="noreferrer"
             className="flex flex-col justify-between rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 hover:bg-emerald-500/15 transition"
@@ -78,7 +91,7 @@ export default function SettingsPanel({
           </a>
 
           <a
-            href={EXE_URL}
+            href={updateInfo?.exeUrl || EXE_URL}
             target="_blank"
             rel="noreferrer"
             className="flex flex-col justify-between rounded-2xl border border-indigo-500/40 bg-indigo-500/10 p-4 hover:bg-indigo-500/15 transition"
@@ -237,7 +250,7 @@ export default function SettingsPanel({
               />
               <button
                 onClick={async () => {
-                  const clean = nameInput.trim() || 'AzLan Creator OS';
+                  const clean = nameInput.trim() || 'Zentra Studio';
                   setAppName(clean);
                   await kvSet('settings', { appName: clean });
                   toast('Studio name saved');

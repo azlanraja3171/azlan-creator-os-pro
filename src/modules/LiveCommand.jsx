@@ -49,6 +49,10 @@ export default function LiveCommand({ toast }) {
   const [giftGoal, setGiftGoal] = useState(2000);
 
   const [wsUrl, setWsUrl] = useState('');
+  const [rtmpUrl, setRtmpUrl] = useState(() => localStorage.getItem('zentra_rtmp_url') || '');
+  const [rtmpKey, setRtmpKey] = useState(() => localStorage.getItem('zentra_rtmp_key') || '');
+  const [showRtmpKey, setShowRtmpKey] = useState(false);
+  const [showRtmpGuide, setShowRtmpGuide] = useState(false);
   const [wsStatus, setWsStatus] = useState('SIMULATOR');
   const [events, setEvents] = useState([]);
 
@@ -261,12 +265,55 @@ export default function LiveCommand({ toast }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold text-ink">LIVE Command Center (TikFinity-Class)</h1>
+          <h1 className="text-xl font-extrabold text-ink">Unified Live Desk</h1>
           <p className="text-xs text-muted">Oversized mid-stream cockpit · Live GBP £ FX (1 USD = £{usdToGbp.toFixed(2)})</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-3 py-1 text-xs font-bold ${wsStatus === 'LIVE CONNECTED' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}`}>{wsStatus}</span>
           <button onClick={exportOBSOverlay} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white"><Download className="h-3.5 w-3.5" /> Export OBS Overlay (.HTML)</button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-rose-500/35 bg-card p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-extrabold uppercase text-rose-400">Direct RTMP Broadcast Setup (Stored Locally Only)</div>
+          <button
+            onClick={() => setShowRtmpGuide((v) => !v)}
+            className="text-xs font-bold text-sky-400 hover:underline"
+          >
+            {showRtmpGuide ? 'Hide RTMP Guide' : 'How to get RTMP Key?'}
+          </button>
+        </div>
+        {showRtmpGuide && (
+          <div className="rounded-xl bg-elevated p-3 text-xs text-muted space-y-1">
+            <div className="font-bold text-ink">Step-by-step RTMP setup (never share your Stream Key):</div>
+            <div>1. Sign in to TikTok LIVE on desktop (or Chrome Desktop Site) and open Go LIVE → Stream Settings.</div>
+            <div>2. Copy your Server URL and private Stream Key into the two boxes below.</div>
+            <div>3. If Custom RTMP is not enabled yet on your account, request it in TikTok Profile → Settings → Report a problem → LIVE → Hosting LIVE, or export the OBS Overlay HTML button above.</div>
+          </div>
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <input
+            value={rtmpUrl}
+            onChange={(e) => { setRtmpUrl(e.target.value); localStorage.setItem('zentra_rtmp_url', e.target.value); }}
+            placeholder="RTMP Server URL (e.g. rtmp://push.example/live/)"
+            className="rounded-xl border border-line bg-inset px-3 py-2 text-xs text-ink"
+          />
+          <div className="flex gap-2">
+            <input
+              type={showRtmpKey ? 'text' : 'password'}
+              value={rtmpKey}
+              onChange={(e) => { setRtmpKey(e.target.value); localStorage.setItem('zentra_rtmp_key', e.target.value); }}
+              placeholder="Private Stream Key"
+              className="flex-1 rounded-xl border border-line bg-inset px-3 py-2 text-xs text-ink"
+            />
+            <button
+              onClick={() => setShowRtmpKey((v) => !v)}
+              className="rounded-xl border border-line bg-elevated px-3 py-2 text-xs font-bold text-ink"
+            >
+              {showRtmpKey ? 'Hide' : 'Show'}
+            </button>
+          </div>
         </div>
       </div>
 

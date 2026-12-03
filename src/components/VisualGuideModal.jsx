@@ -12,8 +12,8 @@ const CHAPTERS = [
       'Create: Writes English + Urdu TikTok hooks, captions, hashtags, scripts, and UK Ad checks.',
       'Media: Adds English + Urdu Nastaliq text overlays on your videos and photos.',
       'Urdu (Translate & Fonts): Translates English to real Urdu Nastaliq script and exports PNG text.',
-      'LIVE: Runs your battle timer, gift calculator (£), soundboard, and shoutout list.',
-      'Apps (Connect & Hub): Opens your saved TikTok, YouTube, CapCut, Canva, Gemini & ChatGPT links with zero API keys.',
+      'Live: Runs Direct RTMP, battle timer, gift calculator (£), soundboard, spin wheel & OBS overlays (similar to TikTok LIVE Studio + TikFinity).',
+      'Hub: Consent-based account connectors (Outlook, Gmail, YouTube, TikTok), Calendar, Analytics, Goals & Bio Links.',
       'Top Bar Guide & Gear Icon: Tap Guide anytime for this picture manual, or tap the Gear icon for Settings, Text Size, and Downloads.'
     ],
     jumpLabel: 'Go to Home',
@@ -45,7 +45,7 @@ const CHAPTERS = [
       'Tap "Create" on the bottom menu and type your video topic (for example: "Luton £8 Halal Breakfast").',
       'Tap Generate — works 100% offline right out of the box with zero setup.',
       'Copy your English + Urdu hook, caption, and 5 niche hashtags, or tap "Send to Media Studio" to place the text straight onto your clip.',
-      'Finish your final polish in CapCut Pro or post straight via your saved TikTok Studio link.'
+      'Finish your full multi-clip edit right inside the built-in Edit tab (similar to CapCut), then export watermark-free.'
     ],
     jumpLabel: 'Open Create Studio',
     jumpSpace: 'create',
@@ -77,7 +77,7 @@ function MenuDiagram({ type }) {
         <rect x="20" y="18" width="600" height="44" rx="12" fill="#151d2e" stroke="#334155" />
         <rect x="34" y="28" width="24" height="24" rx="6" fill="#4f46e5" />
         <text x="46" y="44" fill="#fff" fontSize="11" fontWeight="bold" textAnchor="middle">AZ</text>
-        <text x="68" y="44" fill="#f8fafc" fontSize="13" fontWeight="bold">AzLan Creator OS</text>
+        <text x="68" y="44" fill="#f8fafc" fontSize="13" fontWeight="bold">Zentra Studio</text>
 
         <rect x="360" y="27" width="68" height="26" rx="13" fill="#065f46" stroke="#10b981" />
         <text x="394" y="44" fill="#ecfdf5" fontSize="11" fontWeight="bold" textAnchor="middle">Guide</text>

@@ -19,15 +19,10 @@ const SUBS = [
 ];
 
 const DEFAULT_PORTALS = [
-  { id: 'tiktok', name: 'TikTok Studio', category: 'Social', url: 'https://www.tiktok.com/tiktokstudio/content', handle: '', connected: false },
-  { id: 'youtube', name: 'YouTube Studio', category: 'Social', url: 'https://studio.youtube.com', handle: '', connected: false },
-  { id: 'instagram', name: 'Instagram', category: 'Social', url: 'https://www.instagram.com', handle: '', connected: false },
-  { id: 'capcut', name: 'CapCut Web', category: 'Editing', url: 'https://www.capcut.com', handle: '', connected: false },
-  { id: 'canva', name: 'Canva', category: 'Editing', url: 'https://www.canva.com', handle: '', connected: false },
-  { id: 'gemini', name: 'Google Gemini', category: 'AI Chat', url: 'https://gemini.google.com', handle: '', connected: false },
-  { id: 'chatgpt', name: 'ChatGPT', category: 'AI Chat', url: 'https://chatgpt.com', handle: '', connected: false },
-  { id: 'claude', name: 'Claude AI', category: 'AI Chat', url: 'https://claude.ai', handle: '', connected: false },
-  { id: 'tikfinity', name: 'TikFinity LIVE', category: 'LIVE', url: 'https://tikfinity.zerody.one', handle: '', connected: false }
+  { id: 'outlook', name: 'Outlook / Hotmail', category: 'Inbox OAuth', url: 'https://outlook.live.com', handle: '', connected: false },
+  { id: 'gmail', name: 'Gmail Inbox', category: 'Inbox OAuth', url: 'https://mail.google.com', handle: '', connected: false },
+  { id: 'youtube', name: 'YouTube Channel', category: 'Creator OAuth', url: 'https://studio.youtube.com', handle: '', connected: false },
+  { id: 'tiktok', name: 'TikTok Account', category: 'Creator OAuth', url: 'https://www.tiktok.com/tiktokstudio/content', handle: '', connected: false }
 ];
 
 const DEFAULT_CHECKLIST = [
@@ -36,7 +31,7 @@ const DEFAULT_CHECKLIST = [
   'Long-tail search phrase spoken (0-3s) & in caption line 1',
   'Max 5 niche hashtags (no generic spam)',
   'UK ASA/CMA Ad disclosure checked (zero shisha/vape promo)',
-  'Music cleared inside TikTok/CapCut library (10% under voice)',
+  'Music cleared & mixed cleanly (10% under voiceover)',
   'Final line loops seamlessly back into 0.0s'
 ];
 

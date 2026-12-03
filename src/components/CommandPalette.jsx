@@ -17,7 +17,7 @@ const COMMANDS = [
   { id: 'm-pho', label: 'Photo & Thumbnail Studio (Stickers + Badges + HD Export)', space: 'media', sub: 'photo', tags: 'image edit filter cover' },
   { id: 't-trans', label: 'Full Translator & Live Voice Interpreter', space: 'translate', sub: 'translator', tags: 'urdu nastaliq punjabi hindi arabic mic' },
   { id: 't-fonts', label: '25+ Writing Fonts & Transparent PNG Exporter', space: 'translate', sub: 'fonts', tags: 'typography unicode bio font' },
-  { id: 'l-live', label: 'LIVE Cockpit (TikFinity Rules, Battle, Gifts £, OBS)', space: 'live', sub: null, tags: 'stream soundboard wheel subathon shoutout' },
+  { id: 'l-live', label: 'Live Desk (RTMP, Battle, Gifts £, Spin Wheel, OBS)', space: 'live', sub: null, tags: 'stream soundboard wheel subathon shoutout' },
   { id: 'h-conn', label: 'AI & Social OAuth Connectors + Cloudflare Worker', space: 'hub', sub: 'connectors', tags: 'api key tiktok youtube instagram claude gemini' },
   { id: 'h-cal', label: 'Content Calendar & Posting Streak', space: 'hub', sub: 'calendar', tags: 'schedule' },
   { id: 'h-an', label: 'Analytics (CSV Import/Export + Bar Chart + AI Audit)', space: 'hub', sub: 'analytics', tags: 'views engagement csv' },

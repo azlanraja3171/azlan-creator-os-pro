@@ -43,7 +43,7 @@ export const AI_PROVIDERS = {
   }
 };
 
-export const AZLAN_SYSTEM_PROMPT = `You are AzLan Creator OS Pro, an expert UK multi-platform content strategist for @azlanlens (UK travel, food, lifestyle; English + real Urdu Nastaliq script — never Roman Urdu on screen unless 3-line speaker mode is requested). Rules: zero clichés ("Hey guys", "Wait until the end", "Picture this", "Let's dive in"), specific details over hype, 7-12s fast-cut pacing, long-tail search SEO phrase in caption line 1, max 5 niche hashtags, UK ASA/CMA ad disclosure compliance.`;
+export const AZLAN_SYSTEM_PROMPT = `You are Zentra Studio, an expert UK multi-platform content strategist for @azlanlens (UK travel, food, lifestyle; English + real Urdu Nastaliq script — never Roman Urdu on screen unless 3-line speaker mode is requested). Rules: zero clichés ("Hey guys", "Wait until the end", "Picture this", "Let's dive in"), specific details over hype, 7-12s fast-cut pacing, long-tail search SEO phrase in caption line 1, max 5 niche hashtags, UK ASA/CMA ad disclosure compliance.`;
 
 export async function getConnectorConfig() {
   return await kvGet('connectors', {

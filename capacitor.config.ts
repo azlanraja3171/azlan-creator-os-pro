@@ -8,6 +8,11 @@ const config: CapacitorConfig = {
     androidScheme: 'https',
     iosScheme: 'https'
   },
+  plugins: {
+    SystemBars: {
+      insetsHandling: 'disable'
+    }
+  },
   ios: {
     contentInset: 'automatic',
     preferredContentMode: 'mobile'

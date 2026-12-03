@@ -41,7 +41,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   build-android-test-apk:
-    name: Android APK (Capacitor 8 / API 36)
+    name: Android APK (Capacitor 8 / API 36 + Edge-to-Edge Fix)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,20 +59,52 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build
-      - name: Generate Native Android Project (API 36) & Compile APK
+      - name: Generate Native Android Project (API 36), Patch Safe-Area Insets & Compile APK
         run: |
           npx cap add android
           npx cap sync android
+          cat << 'EOF' > android/app/src/main/java/uk/azlanlens/creatoros/MainActivity.java
+          package uk.azlanlens.creatoros;
+
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.View;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  View root = findViewById(android.R.id.content);
+                  if (root != null) {
+                      root.setBackgroundColor(Color.parseColor("#07090e"));
+                      ViewCompat.setOnApplyWindowInsetsListener(root, (v, windowInsets) -> {
+                          Insets bars = windowInsets.getInsets(
+                              WindowInsetsCompat.Type.systemBars()
+                              | WindowInsetsCompat.Type.displayCutout()
+                              | WindowInsetsCompat.Type.ime()
+                          );
+                          v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                      ViewCompat.requestApplyInsets(root);
+                  }
+              }
+          }
+          EOF
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - name: Prepare APK Artifact
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Zentra-Studio-v4.0.0-Android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Zentra-Studio-v5.0.0-Android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Zentra-Studio-Android-APK
-          path: Zentra-Studio-v4.0.0-Android.apk
+          path: Zentra-Studio-v5.0.0-Android.apk
 
   build-windows-pc:
     name: Windows Desktop App (.exe)
@@ -93,7 +125,7 @@ jobs:
           path: dist-desktop/*.exe
 
   publish-preview-release:
-    name: Publish Direct Download Release (v4.0.0)
+    name: Publish Direct Download Release (v5.0.0)
     needs: [build-web-and-pages, build-android-test-apk, build-windows-pc]
     if: always() && (needs.build-android-test-apk.result == 'success' || needs.build-windows-pc.result == 'success')
     runs-on: ubuntu-latest
@@ -109,15 +141,14 @@ jobs:
       - name: Publish Direct Download Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v4.0.0
-          name: Zentra Studio v4.0.0 (Android APK & Windows EXE)
+          tag_name: v5.0.0
+          name: Zentra Studio v5.0.0 (Android APK & Windows EXE)
           body: |
-            Zentra Studio v4.0.0 — Complete Rebrand & All-in-One Creator Studio:
-            - Clean 5-tab interface (Home, Edit, Live, Hub, Settings) with Simple Mode on by default
-            - Built-in watermark-free Video & Photo Editor with trim, speed, look presets, pixel filters, vignette, voiceover recorder, bilingual English + Urdu Nastaliq overlays, 9:16 safe-zone guide, and PNG/WebM/SRT export
-            - Built-in Bilingual Content Pack, Hook Scorer, UK Ad Compliance Scanner & Voice Translator
-            - Unified Live Desk with Direct RTMP setup, Transparent Overlay HTML export, Scene Switcher, Goal Bar, Battle Timer, Interactive Spin Wheel, and Gift-to-Sound + TTS Alerts
-            - Consent-First Account Hub with Cloudflare OAuth Relay support (Outlook/Hotmail, Gmail, YouTube, TikTok)
-            - Real-time Auto-Updater checking GitHub Releases automatically plus Offline Picture Guide, PIN Lock & JSON Backup
+            Zentra Studio v5.0.0 — Full Modular Studio Restored + Pro Timeline Editor + Samsung S26 Ultra Safe-Area Fix:
+            - Fixed Android 15/16 (API 36) bottom navigation overlap natively via WindowInsetsCompat so every bottom button sits cleanly above Samsung 3-button and gesture bars
+            - Restored the entire modular studio: Home, Create & AI (15 scored hooks, scripts, teleprompter, UK Ad check), Pro Video & Photo Studio, Urdu Nastaliq Translator & 25+ Fonts, Unified Live Desk, Consent Hub (Calendar, Analytics, Goals, Bio Links, Notes, OAuth), and Settings
+            - Upgraded Video & Photo Studio with Multi-Clip Timeline, Split/Trim/Speed/Transitions, Real Pixel-Level Chroma Key + Background Replacement, 12 Studio LUTs + 8 Pixel Grading Sliders, Transform & Keyframe Motion, Multi-Layer Animated English + Urdu Nastaliq Text & Stickers, Multi-Track Audio + Voiceover Mixer, and Watermark-Free HD Video/PNG/JPG/SRT Export
+            - Unified Live Desk with Direct RTMP Setup + Guide, Battle & Subathon Timers, Live GBP Gift Payout, Soundboard, Spin Wheel, Trigger Rules & OBS Overlay Export
+            - Real-Time GitHub Releases Auto-Updater + Manual Check for Updates + Offline Picture Guide
           prerelease: false
           files: dist-release/*
