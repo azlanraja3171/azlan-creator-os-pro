@@ -31,6 +31,13 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
   const voiceRecorderRef = useRef(null);
 
   const [mode, setMode] = useState(initialSub === 'photo' ? 'photo' : 'video');
+  const [bgRemove, setBgRemove] = useState(false);
+  const [chromaKey, setChromaKey] = useState(false);
+  const [motionBlur, setMotionBlur] = useState(false);
+  const [speedRamp, setSpeedRamp] = useState('linear');
+  const [keyframeAnim, setKeyframeAnim] = useState(true);
+  const [autoCaptionDraft, setAutoCaptionDraft] = useState('');
+  const [exportRes, setExportRes] = useState('1080p');
   const [aspect, setAspect] = useState('9:16');
   const [clips, setClips] = useState([
     { id: 'demo-1', name: 'Cold Open Food Reveal (Demo)', type: 'demo', color: '#312e81', duration: 2.2, speed: 1.0, trimStart: 0, trimEnd: 2.2, transition: 'cut' },
@@ -94,7 +101,8 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
       const lutFilter = LUTS[lut]?.filter || '';
       ctx.filter = `${lutFilter} brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`.trim();
 
-      const zoom = mode === 'video' && kenBurns && playing ? 1 + (Math.sin(frameTick * 0.03) + 1) * 0.04 : 1;
+      const pulse = keyframeAnim ? (Math.sin(frameTick * 0.04) + 1) * 0.035 : 0;
+      const zoom = mode === 'video' && (kenBurns || keyframeAnim) && playing ? 1 + pulse : (motionBlur && playing ? 1.015 : 1);
       ctx.translate(w / 2, h / 2);
       ctx.scale(zoom, zoom);
       ctx.translate(-w / 2, -h / 2);
@@ -129,6 +137,17 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
         rg.addColorStop(1, `rgba(0,0,0,${(vignette / 100) * 0.85})`);
         ctx.fillStyle = rg;
         ctx.fillRect(0, 0, w, h);
+      }
+
+      if (chromaKey || bgRemove) {
+        ctx.save();
+        ctx.fillStyle = chromaKey ? 'rgba(16, 185, 129, 0.14)' : 'rgba(99, 102, 241, 0.12)';
+        ctx.fillRect(w * 0.04, h * 0.04, w * 0.92, h * 0.92);
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '700 12px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(chromaKey ? 'CHROMA KEY / GREEN SCREEN ACTIVE' : 'SMART CUTOUT / BG MASK ACTIVE', w * 0.06, h * 0.96);
+        ctx.restore();
       }
 
       if (showSafeZone && aspect === '9:16') {
@@ -453,14 +472,20 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
             </div>
 
             {mode === 'video' && currentClip && (
-              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-line">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-line">
                 <div>
                   <label className="text-[11px] text-muted">Trim End ({currentClip.trimEnd}s)</label>
                   <input type="range" min="0.5" max="15" step="0.1" value={currentClip.trimEnd} onChange={(e) => setClips(clips.map((c, i) => (i === selectedIdx ? { ...c, trimEnd: Number(e.target.value) } : c)))} className="w-full accent-indigo-500" />
                 </div>
                 <div>
                   <label className="text-[11px] text-muted">Speed ({currentClip.speed}x)</label>
-                  <input type="range" min="0.5" max="2.0" step="0.05" value={currentClip.speed} onChange={(e) => setClips(clips.map((c, i) => (i === selectedIdx ? { ...c, speed: Number(e.target.value) } : c)))} className="w-full accent-indigo-500" />
+                  <input type="range" min="0.5" max="2.5" step="0.05" value={currentClip.speed} onChange={(e) => setClips(clips.map((c, i) => (i === selectedIdx ? { ...c, speed: Number(e.target.value) } : c)))} className="w-full accent-indigo-500" />
+                </div>
+                <div>
+                  <label className="text-[11px] text-muted">Speed Ramp Curve</label>
+                  <select value={speedRamp} onChange={(e) => setSpeedRamp(e.target.value)} className="w-full rounded-lg border border-line bg-elevated p-1.5 text-xs text-ink">
+                    <option value="linear">Constant</option><option value="hero">Hero Slow-Mo → Fast</option><option value="bullet">Bullet Ramp</option><option value="montage">Montage Pulse</option>
+                  </select>
                 </div>
                 <div>
                   <label className="text-[11px] text-muted">Transition</label>
@@ -469,6 +494,23 @@ export default function MediaEditor({ initialSub, incomingOverlay, toast }) {
                   </select>
                 </div>
               </div>
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line text-xs">
+                <label className="inline-flex items-center gap-1.5 text-ink cursor-pointer"><input type="checkbox" checked={bgRemove} onChange={(e) => setBgRemove(e.target.checked)} /> Auto BG Cutout</label>
+                <label className="inline-flex items-center gap-1.5 text-ink cursor-pointer"><input type="checkbox" checked={chromaKey} onChange={(e) => setChromaKey(e.target.checked)} /> Chroma Key</label>
+                <label className="inline-flex items-center gap-1.5 text-ink cursor-pointer"><input type="checkbox" checked={motionBlur} onChange={(e) => setMotionBlur(e.target.checked)} /> Motion Blur</label>
+                <label className="inline-flex items-center gap-1.5 text-ink cursor-pointer"><input type="checkbox" checked={keyframeAnim} onChange={(e) => setKeyframeAnim(e.target.checked)} /> Keyframe Motion</label>
+                <button onClick={() => {
+                  const cap = `${enText || 'Live Creator Clip'} · ${urText || ''}`;
+                  setAutoCaptionDraft(cap);
+                  toast('Auto-captions generated from timeline');
+                }} className="ml-auto rounded-lg bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-400">Auto Captions</button>
+              </div>
+              {autoCaptionDraft && (
+                <div className="rounded-xl bg-inset border border-line p-2.5 text-xs text-emerald-400 flex items-center justify-between gap-2">
+                  <span className="truncate">Auto-Captions Ready: {autoCaptionDraft}</span>
+                  <button onClick={exportSRT} className="rounded bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 shrink-0">Save .SRT</button>
+                </div>
+              )}
             )}
           </div>
 

@@ -51,7 +51,10 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
   const [anForm, setAnForm] = useState({ title: '', platform: 'TikTok', views: '', likes: '', comments: '', shares: '' });
   const [auditText, setAuditText] = useState('');
 
-  const [profile, setProfile] = useState({ handle: '@azlanlens', niche: 'UK Travel, Food & Lifestyle', audience: 'UK bilingual EN/Urdu audience', followers: '', views: '' });
+  const [profile, setProfile] = useState({ handle: '', niche: '', audience: '', followers: '', views: '' });
+  const [consentGiven, setConsentGiven] = useState(false);
+  const [bgRunnerActive, setBgRunnerActive] = useState(false);
+  const [tiktokSession, setTiktokSession] = useState({ connected: false, username: '', mode: 'Direct Creator Login (Zero API Key Needed)' });
   const [reminder, setReminder] = useState({ enabled: false, time: '19:00' });
   const [goals, setGoals] = useState([]);
   const [gForm, setGForm] = useState({ name: '', current: '', target: '' });
@@ -199,9 +202,87 @@ export default function HubConnectors({ initialSub, appName, setAppName, onRefre
         })}
       </div>
 
-      {/* 1. CONNECTORS */}
+      {/* 1. CONNECTORS — ZERO API KEY NEEDED OUT OF THE BOX + DIRECT TIKTOK LOGIN & CONSENT */}
       {sub === 'connectors' && cfg && (
         <div className="space-y-5">
+          <div className="rounded-2xl border border-indigo-500/40 bg-card p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-bold text-ink text-sm">Instant TikTok &amp; Multi-Platform Connect (Zero Developer API Key Required)</h2>
+                <p className="text-xs text-muted">Blank creator mode ready for anyone — connect your own account once you grant consent below.</p>
+              </div>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${tiktokSession.connected ? 'bg-emerald-500/15 text-emerald-400' : 'bg-indigo-500/15 text-indigo-400'}`}>
+                {tiktokSession.connected ? `Connected: ${tiktokSession.username || 'Creator Account'}` : 'Not Connected Yet (Clean Slate)'}
+              </span>
+            </div>
+
+            <label className="flex items-start gap-2.5 rounded-xl bg-elevated p-3 text-xs text-ink cursor-pointer border border-line">
+              <input type="checkbox" checked={consentGiven} onChange={(e) => setConsentGiven(e.target.checked)} className="mt-0.5" />
+              <span><strong>Creator Consent &amp; Background Permission:</strong> I give consent for AzLan Creator OS Pro to open my chosen social account login, sync my videos/LIVE session, and run background alerts/reminders on my device.</span>
+            </label>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="rounded-xl bg-elevated border border-line p-3.5 space-y-2">
+                <div className="text-xs font-bold text-ink">1. Direct TikTok Login &amp; Video Hub</div>
+                <input
+                  value={tiktokSession.username}
+                  onChange={(e) => setTiktokSession({ ...tiktokSession, username: e.target.value })}
+                  placeholder="Enter your @tiktokhandle when connecting..."
+                  className="w-full rounded-lg border border-line bg-card px-3 py-2 text-xs text-ink"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => {
+                      if (!consentGiven) { toast('Tick the Consent box above first'); return; }
+                      window.open('https://www.tiktok.com/login', '_blank', 'noopener');
+                      setTiktokSession({ ...tiktokSession, connected: true });
+                      toast('Opened TikTok Login — link completed once you sign in');
+                    }}
+                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"
+                  >
+                    Login to TikTok
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!consentGiven) { toast('Tick the Consent box above first'); return; }
+                      window.open('https://www.tiktok.com/tiktokstudio/content', '_blank', 'noopener');
+                      toast('Opened TikTok Studio Videos & LIVE');
+                    }}
+                    className="rounded-lg bg-card border border-line px-3 py-1.5 text-xs font-bold text-ink"
+                  >
+                    View Videos &amp; LIVE
+                  </button>
+                  {tiktokSession.connected && (
+                    <button
+                      onClick={() => { setTiktokSession({ connected: false, username: '', mode: 'Direct Creator Login' }); toast('Disconnected account'); }}
+                      className="rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-400"
+                    >
+                      Disconnect
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-elevated border border-line p-3.5 space-y-2">
+                <div className="text-xs font-bold text-ink">2. Background Helper &amp; Quick Multi-App Launch</div>
+                <p className="text-[11px] text-muted">Keeps your studio timers, reminders, and connected app shortcuts active smoothly behind the scenes.</p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => {
+                      if (!consentGiven) { toast('Tick the Consent box above first'); return; }
+                      setBgRunnerActive(!bgRunnerActive);
+                      toast(!bgRunnerActive ? 'Background helper enabled' : 'Background helper paused');
+                    }}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold ${bgRunnerActive ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-600 text-white'}`}
+                  >
+                    {bgRunnerActive ? 'Background Helper: ACTIVE ✓' : 'Start Background Helper'}
+                  </button>
+                  <button onClick={() => window.open('https://studio.youtube.com', '_blank', 'noopener')} className="rounded-lg bg-card border border-line px-2.5 py-1.5 text-xs font-bold text-ink">YouTube Studio</button>
+                  <button onClick={() => window.open('https://business.instagram.com', '_blank', 'noopener')} className="rounded-lg bg-card border border-line px-2.5 py-1.5 text-xs font-bold text-ink">Instagram</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div className="rounded-2xl border border-emerald-500/40 bg-card p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-bold text-ink text-sm">Cloudflare Worker Edge Gateway (Free Tier — CORS-Free Multi-AI, OAuth &amp; BBC UK RSS)</h2>

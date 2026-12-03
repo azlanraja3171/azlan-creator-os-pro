@@ -64,6 +64,9 @@ export default function LiveCommand({ toast }) {
   const [wheelItems, setWheelItems] = useState('Shoutout, Follow Back, Song Request, Food Vote, 2x Battle Push, Q&A Pick');
   const [wheelAngle, setWheelAngle] = useState(0);
   const [wheelWinner, setWheelWinner] = useState('');
+  const [liveScene, setLiveScene] = useState('Main Camera + Chat');
+  const [guests, setGuests] = useState(['Guest Slot 1 (Open)', 'Guest Slot 2 (Open)']);
+  const [autoBotOn, setAutoBotOn] = useState(true);
 
   useEffect(() => {
     kvGet('gifts', []).then((g) => Array.isArray(g) && setGifts(g));
@@ -169,6 +172,23 @@ export default function LiveCommand({ toast }) {
 
   return (
     <div className="space-y-5">
+      <div className="rounded-2xl border border-line bg-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-bold uppercase text-muted mr-1">LIVE Studio Scene:</span>
+          {['Main Camera + Chat', 'Co-Host / Multi-Guest', 'Battle Arena', 'Screen / Gameplay'].map((sc) => (
+            <button key={sc} onClick={() => { setLiveScene(sc); toast(`Scene: ${sc}`); }} className={`rounded-lg px-2.5 py-1 text-xs font-bold ${liveScene === sc ? 'bg-indigo-600 text-white' : 'bg-elevated text-muted hover:text-ink'}`}>
+              {sc}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 text-xs">
+          <button onClick={() => { setAutoBotOn(!autoBotOn); toast(autoBotOn ? 'Auto-Mod/Hype Bot paused' : 'Auto-Mod/Hype Bot active'); }} className={`rounded-lg px-2.5 py-1 font-bold ${autoBotOn ? 'bg-emerald-500/15 text-emerald-400' : 'bg-elevated text-muted'}`}>
+            {autoBotOn ? 'Auto-Hype Bot: ON' : 'Auto-Hype Bot: OFF'}
+          </button>
+          <span className="text-muted">Guests: {guests.filter((g) => !g.includes('(Open)')).length}/2</span>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold text-ink">LIVE Command Center (TikFinity-Class)</h1>
