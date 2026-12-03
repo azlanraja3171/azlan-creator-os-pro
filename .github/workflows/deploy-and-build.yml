@@ -28,7 +28,7 @@ jobs:
           node-version: 22
       - name: Install & Build Web App
         run: |
-          npm install
+          npm install --no-audit --no-fund
           npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -57,7 +57,7 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
       - name: Install & Build Web Bundle
         run: |
-          npm install
+          npm install --no-audit --no-fund
           npm run build
       - name: Generate Native Android Project (API 36) & Compile Debug APK
         run: |
@@ -84,7 +84,7 @@ jobs:
           node-version: 22
       - name: Build Windows Portable EXE
         run: |
-          npm install
+          npm install --no-audit --no-fund
           npm run build
           npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
