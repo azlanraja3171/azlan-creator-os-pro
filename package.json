@@ -20,7 +20,7 @@
     "@capacitor/core": "^8.0.0",
     "@capacitor/filesystem": "^8.0.0",
     "@capacitor/preferences": "^8.0.0",
-    "@capacitor/share": "^8.0.0",
+    "@capacitor/share": "^9.0.2",
     "@ffmpeg/ffmpeg": "^0.12.10",
     "@ffmpeg/util": "^0.12.1",
     "lucide-react": "^0.460.0",
